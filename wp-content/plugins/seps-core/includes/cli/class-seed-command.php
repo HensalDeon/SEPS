@@ -1093,9 +1093,12 @@ final class Seed_Command {
 			array( 'leadership-team', 'Mrs. Cheryl Ann Felix', 'KG & Grade 1 Lead Teacher', 'staff-cheryl-ann-felix.jpg' ),
 			array( 'leadership-team', 'Mrs. Deepa Binu', 'Grade 2–3 Primary Section Lead Teacher', 'staff-deepa-binu.jpg' ),
 			array( 'leadership-team', 'Mrs. Sumitha Anilkumar', 'Grade 4–5 Primary Section Lead Teacher', 'staff-sumitha-anilkumar.jpg' ),
-			array( 'leadership-team', 'Mrs. Nausheen Ikhlaq', 'Grade 1, 2 & 3 Supervisor, Primary Section', '' ),
-			array( 'leadership-team', 'Mrs. Shajila Saithoon Beevi Majeed', 'Grade 4–5 Supervisor, Primary Section', '' ),
-			array( 'leadership-team', 'Mrs. Indu Suresh', 'Grade 6–12 Boys Section Lead Teacher', '' ),
+			array( 'leadership-team', 'Mrs. Nausheen Ikhlaq', 'Grade 1, 2 & 3 Supervisor, Primary Section', 'staff-nausheen-ikhlaq.jpg' ),
+			array( 'leadership-team', 'Mrs. Shajila Saithoon Beevi Majeed', 'Grade 4–5 Supervisor, Primary Section', 'staff-shajila-saithoon-beevi-majeed.jpg' ),
+			array( 'leadership-team', 'Mrs. Indu Suresh', 'Grade 6–12 Boys Section Lead Teacher', 'staff-indu-suresh.jpg' ),
+			array( 'leadership-team', 'Mrs. Sheela Mohan', 'Boys Secondary Section Supervisor & CBSE Coordinator', 'staff-sheela-mohan.jpg' ),
+			array( 'leadership-team', 'Mrs. Soudha Beevi Nasar', 'Grade 6–12 Girls Section Lead Teacher', 'staff-soudha-beevi-nasar.jpg' ),
+			array( 'leadership-team', 'Mrs. Santhikrishna Nandanan', 'Girls Secondary Section Supervisor', 'staff-santhikrishna-nandanan.jpg' ),
 		);
 
 		foreach ( $people as $index => [ $team, $name, $position, $photo ] ) {

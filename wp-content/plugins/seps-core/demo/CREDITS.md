@@ -42,3 +42,8 @@ own photos before launch.
 
 Student artwork from the school's current Love for UAE blog page
 (https://seps-auh.com/blog-love-for-uae/), as used in the Figma design.
+
+## images/staff-*.jpg
+
+Staff photos from the school's current website
+(https://seps-auh.com/senior-leadership-team/), resized.

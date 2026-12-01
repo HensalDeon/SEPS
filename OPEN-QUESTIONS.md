@@ -17,8 +17,8 @@ place so the site works meanwhile; answer inline and we'll update the build.
 
 | # | Question | Current placeholder | Answer |
 |---|---|---|---|
-| 8 | **Staff photos:** Can we get photos of Mrs. Nausheen Ikhlaq, Mrs. Shajila Saithoon Beevi Majeed and Mrs. Indu Suresh? The Figma reuses other teachers' photos for them. | Initials on a lilac tile | _Pending_ |
-| 9 | **Leadership Team list:** The Figma shows 12 cards with repeated names. Is the team these 6 people, or are more members missing? | 6 unique members | _Pending_ |
+| 8 | **Staff photos:** Can we get photos of Mrs. Nausheen Ikhlaq, Mrs. Shajila Saithoon Beevi Majeed and Mrs. Indu Suresh? The Figma reuses other teachers' photos for them. | Initials on a lilac tile | Answered (feedback 01): photos from seps-auh.com/senior-leadership-team |
+| 9 | **Leadership Team list:** The Figma shows 12 cards with repeated names. Is the team these 6 people, or are more members missing? | 6 unique members | Answered (feedback 01): the 9 members on seps-auh.com/senior-leadership-team |
 | 10 | **Core values:** Can we get the points for *Respect*, *Perseverance* and *Responsibility*? The Figma only shows *Discipline* expanded. | Short sample points | Answered (27 Nov): points supplied by the team |
 | 11 | **Vision & Mission photo:** Can we get a higher-resolution version? The Figma original is only 480×714px. | Figma image | _Pending_ |
 | 12 | **"Learn More" (Code of Conduct):** Where should it link? | Resources page | _Pending_ |
