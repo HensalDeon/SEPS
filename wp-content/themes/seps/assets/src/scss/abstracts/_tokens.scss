@@ -13,11 +13,17 @@
 	--color-accent: #ffc001;
 	--color-accent-hover: #ffcd33;
 	--color-lilac: #d4d6e9;
+	--color-lilac-tint: #f4f5fb; // Dropdown link hover, confirmation band.
+	--color-lilac-light: #eeeff8; // Vice Principal message (home).
+	--color-accent-tint: #fff3cc; // Category chips.
+	--color-accent-text: #8c6600; // Text on --color-accent-tint.
+	--color-gold: #997300; // Accent-coloured text on white (dropdown column headings).
 	--color-text: #5e5e5e;
 	--color-white: #fff;
 	--color-muted-on-dark: #d9d9d9;
 	--color-error: #b71c1c;   // Form validation (AA on white).
 	--color-success: #1b5e20; // Form confirmation (AA on white).
+	--color-success-icon: #219959; // Tick on thank-you pages.
 	--color-required: #d32f2f; // Required-field asterisk.
 	--color-error-on-dark: #ffb4ab; // Form errors on navy (footer subscribe form).
 	--focus-color: var(--color-brand);
@@ -54,6 +60,7 @@
 
 	// Shape.
 	--radius: 10px;
+	--radius-lg: 12px; // News, report and album cards.
 	--radius-pill: 40px;
 
 	// Motion.

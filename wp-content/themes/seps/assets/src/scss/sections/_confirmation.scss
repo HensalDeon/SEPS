@@ -1,0 +1,142 @@
+@use "../abstracts/mixins" as *;
+
+// Thank-you card after a form is sent (Registration submitted, Enquiry sent,
+// Application received).
+.confirmation {
+	padding-block: clamp(4rem, 2.5rem + 6.4vw, 8.75rem); // → 140
+	background: var(--color-lilac-tint);
+
+	&__card {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 1.5rem;
+		max-width: 56.25rem; // 900
+		margin-inline: auto;
+		padding: clamp(2rem, 1.2rem + 3.4vw, 4rem) clamp(1.25rem, 0.2rem + 4.5vw, 5rem); // 64 / 80
+		border-radius: 20px;
+		background: var(--color-white);
+		text-align: center;
+	}
+
+	&__icon {
+		display: grid;
+		place-items: center;
+		width: 6rem;
+		height: 6rem;
+		border-radius: 50%;
+		background: var(--color-success-icon);
+		color: var(--color-white);
+	}
+
+	&__title {
+		max-width: 46.25rem; // 740
+		color: var(--color-brand);
+		font-size: clamp(1.75rem, 1.4rem + 1.5vw, 2.75rem); // → 44
+		font-weight: var(--fw-semibold);
+		line-height: var(--lh-heading);
+	}
+
+	&__text {
+		max-width: 46.25rem;
+		font-size: var(--fs-md);
+		font-weight: var(--fw-light);
+		line-height: 1.5;
+
+		a {
+			color: var(--color-brand);
+			font-weight: var(--fw-medium);
+			white-space: nowrap;
+		}
+	}
+
+	&__steps {
+		display: flex;
+		flex-direction: column;
+		gap: 0.875rem;
+		width: 100%;
+		padding: 1.75rem;
+		border-radius: var(--radius-lg);
+		background: var(--color-lilac-tint);
+		text-align: left;
+	}
+
+	&__steps-title {
+		color: var(--color-brand);
+		font-size: var(--fs-lg);
+		font-weight: var(--fw-semibold);
+		line-height: 1.5;
+	}
+
+	&__list {
+		@include bare-list;
+
+		display: flex;
+		flex-direction: column;
+		gap: 0.875rem;
+
+		li {
+			display: flex;
+			align-items: center;
+			gap: 0.875rem;
+			line-height: 1.5;
+		}
+	}
+
+	&__number {
+		display: grid;
+		flex-shrink: 0;
+		place-items: center;
+		width: 2rem;
+		height: 2rem;
+		border-radius: 50%;
+		background: var(--color-brand);
+		color: var(--color-white);
+		font-size: var(--fs-sm);
+		font-weight: var(--fw-semibold);
+	}
+
+	&__buttons {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
+		gap: 1rem;
+	}
+}
+
+// 404 page.
+.not-found {
+	padding-block: clamp(5rem, 3rem + 6vw, 10rem); // → 160
+
+	&__inner {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 1.5rem;
+		text-align: center;
+	}
+
+	&__code {
+		color: var(--color-lilac);
+		font-size: clamp(6rem, 4.5rem + 6vw, 11.25rem); // 96 → 180
+		font-weight: 700;
+		line-height: var(--lh-heading);
+	}
+
+	&__title {
+		max-width: 56.25rem;
+	}
+
+	&__text {
+		font-size: var(--fs-md);
+		font-weight: var(--fw-light);
+		line-height: 1.5;
+	}
+
+	&__buttons {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
+		gap: 1rem;
+	}
+}

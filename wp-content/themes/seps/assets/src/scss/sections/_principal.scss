@@ -35,6 +35,14 @@
 		display: flex;
 		flex-direction: column;
 		gap: 1.5rem;
+
+		@include mq(lg) {
+			gap: 2rem;
+		}
+	}
+
+	&__button {
+		align-self: flex-start;
 	}
 
 	&__quote {
@@ -63,5 +71,32 @@
 
 	&__role {
 		font-weight: var(--fw-light);
+	}
+
+	// Vice Principal: light background, square top corner, photo on the right.
+	&--light {
+		--focus-color: var(--color-brand);
+
+		border-top-left-radius: 0;
+		background: var(--color-lilac-light);
+		color: var(--color-text);
+
+		.principal__signature {
+			color: var(--color-brand);
+		}
+
+		.principal__role {
+			font-weight: var(--fw-semibold);
+		}
+
+		@include mq(lg) {
+			.principal__inner {
+				grid-template-columns: minmax(0, 942fr) minmax(0, 598fr);
+			}
+
+			.principal__media {
+				order: 2;
+			}
+		}
 	}
 }

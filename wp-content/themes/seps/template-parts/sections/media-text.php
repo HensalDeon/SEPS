@@ -7,7 +7,7 @@
  * @var array $args {
  *     @type int    $image          Attachment ID (tall).
  *     @type string $image_position 'left' (default) or 'right'.
- *     @type array  $blocks         Repeater: heading, text, cards (title, text).
+ *     @type array  $blocks         Repeater: heading, text, cards (title, text), button.
  * }
  */
 
@@ -63,6 +63,8 @@ if ( $seps_image && 'right' === ( $args['image_position'] ?? 'left' ) ) {
 							<?php endforeach; ?>
 						</ul>
 					<?php endif; ?>
+
+					<?php echo seps_button( $seps_block['button'] ?? null, 'primary', 'media-text__button' ); ?>
 				</div>
 			<?php endforeach; ?>
 		</div>

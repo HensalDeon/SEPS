@@ -74,7 +74,88 @@ function required_if( $result, $tag ) {
 	return $result;
 }
 
-foreach ( array( 'text', 'textarea' ) as $seps_cf7_type ) {
+foreach ( array( 'text', 'textarea', 'email', 'tel', 'select' ) as $seps_cf7_type ) {
 	add_filter( "wpcf7_validate_{$seps_cf7_type}", __NAMESPACE__ . '\\required_if', 20, 2 );
 }
 unset( $seps_cf7_type );
+
+/**
+ * Thank-you page after a successful send.
+ *
+ * A form's Additional Settings (Contact → Contact Forms → form → Additional
+ * Settings) can hold `seps_redirect: /registration-submitted/`; the form
+ * then carries the address and assets/src/js/modules/form-extras.js goes
+ * there once the message is sent. Without JavaScript the form shows its
+ * "sent" message instead.
+ *
+ * @param array<string,string> $atts Form attributes.
+ * @return array<string,string>
+ */
+function redirect_attribute( array $atts ): array {
+	$form = \WPCF7_ContactForm::get_current();
+	$url  = $form ? trim( (string) ( $form->additional_setting( 'seps_redirect' )[0] ?? '' ), " \"'" ) : '';
+
+	if ( '' !== $url ) {
+		$atts['data-redirect'] = str_starts_with( $url, '/' ) ? home_url( $url ) : esc_url_raw( $url );
+	}
+
+	return $atts;
+}
+add_filter( 'wpcf7_form_additional_atts', __NAMESPACE__ . '\\redirect_attribute' );
+
+/**
+ * Reference number for forms with `seps_reference: SEPS` in their Additional
+ * Settings (the Registration form): e.g. SEPS-2027-00042, using the start
+ * year of the chosen academic year. Available in mail as [seps-reference]
+ * and passed to the thank-you page (?ref=).
+ *
+ * @param \WPCF7_ContactForm|null $form Form being submitted (null: read only).
+ */
+function reference( $form = null ): string {
+	static $reference = '';
+
+	if ( '' !== $reference || null === $form ) {
+		return $reference;
+	}
+
+	$prefix = sanitize_key( (string) ( $form->additional_setting( 'seps_reference' )[0] ?? '' ) );
+	if ( '' === $prefix ) {
+		return '';
+	}
+
+	// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Contact Form 7 verifies the submission.
+	$year = isset( $_POST['academic-year'] ) && preg_match( '/\d{4}/', sanitize_text_field( wp_unslash( (string) $_POST['academic-year'] ) ), $m ) ? $m[0] : wp_date( 'Y' );
+	$seq  = (int) get_option( 'seps_reference_seq', 0 ) + 1;
+	update_option( 'seps_reference_seq', $seq, false );
+
+	$reference = sprintf( '%s-%s-%05d', strtoupper( $prefix ), $year, $seq );
+
+	return $reference;
+}
+
+add_action(
+	'wpcf7_before_send_mail',
+	static function ( $form ): void {
+		reference( $form );
+	}
+);
+
+add_filter(
+	'wpcf7_special_mail_tags',
+	static function ( $output, $name ) {
+		return 'seps-reference' === $name ? reference() : $output;
+	},
+	10,
+	2
+);
+
+add_filter(
+	'wpcf7_feedback_response',
+	static function ( array $response ): array {
+		if ( '' !== reference() ) {
+			$response['seps_reference'] = reference();
+		}
+
+		return $response;
+	}
+);

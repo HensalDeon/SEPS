@@ -1,6 +1,7 @@
 <?php
 /**
- * Single post template.
+ * News article: hero (category, date, reading time), the story with a
+ * sidebar, share links and related news.
  *
  * @package SEPS
  */
@@ -11,23 +12,54 @@ get_header();
 
 while ( have_posts() ) :
 	the_post();
+
+	$seps_post_id = get_the_ID();
+	$seps_page_id = (int) get_option( 'page_for_posts' );
+	$seps_cat     = seps_primary_category( $seps_post_id );
+	$seps_minutes = seps_reading_time( $seps_post_id );
+
+	$seps_meta = '';
+	if ( $seps_cat ) {
+		$seps_meta .= sprintf( '<a class="chip chip--accent" href="%1$s">%2$s</a>', esc_url( get_category_link( $seps_cat ) ), esc_html( $seps_cat->name ) );
+	}
+	$seps_meta .= sprintf(
+		'<span><time datetime="%1$s">%2$s</time> <span aria-hidden="true">&nbsp;·&nbsp;</span> %3$s</span>',
+		esc_attr( get_the_date( 'c' ) ),
+		esc_html( get_the_date( 'j F Y' ) ),
+		/* translators: %d: Minutes. */
+		esc_html( sprintf( _n( '%d min read', '%d min read', $seps_minutes, 'seps' ), $seps_minutes ) )
+	);
+
+	get_template_part(
+		'template-parts/sections/hero',
+		null,
+		array(
+			'variant'     => 'page',
+			'title'       => get_the_title(),
+			'text'        => has_excerpt() ? get_the_excerpt() : '',
+			'image'       => get_post_thumbnail_id(),
+			'image_focus' => 'center',
+			'breadcrumb'  => $seps_page_id ? seps_breadcrumb( $seps_page_id, $seps_page_id ) : array(),
+			'meta_html'   => $seps_meta,
+		)
+	);
 	?>
-	<article <?php post_class( 'container page-shell entry' ); ?>>
-		<header class="page-shell__header">
-			<p class="entry__meta"><time datetime="<?php echo esc_attr( get_the_date( 'c' ) ); ?>"><?php echo esc_html( get_the_date() ); ?></time></p>
-			<h1 class="section-title"><?php the_title(); ?></h1>
-		</header>
 
-		<?php if ( has_post_thumbnail() ) : ?>
-			<div class="entry__media">
-				<?php the_post_thumbnail( 'seps-wide', array( 'sizes' => '(min-width: 1280px) 1200px, 100vw' ) ); ?>
-			</div>
-		<?php endif; ?>
+	<div class="article">
+		<div class="container article__inner">
+			<article <?php post_class( 'article__main' ); ?> aria-label="<?php echo esc_attr( get_the_title() ); ?>">
+				<div class="entry__content article__content">
+					<?php the_content(); ?>
+				</div>
 
-		<div class="entry__content">
-			<?php the_content(); ?>
+				<?php get_template_part( 'template-parts/single/share' ); ?>
+			</article>
+
+			<?php get_template_part( 'template-parts/single/sidebar', null, array( 'exclude' => $seps_post_id ) ); ?>
 		</div>
-	</article>
+	</div>
+
+	<?php get_template_part( 'template-parts/single/related', null, array( 'post_id' => $seps_post_id ) ); ?>
 	<?php
 endwhile;
 

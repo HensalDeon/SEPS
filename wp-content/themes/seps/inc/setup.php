@@ -110,3 +110,64 @@ function excerpt_more(): string {
 	return '&hellip;';
 }
 add_filter( 'excerpt_more', __NAMESPACE__ . '\\excerpt_more' );
+
+/**
+ * Whether a page is a thank-you page (has a Confirmation section).
+ *
+ * @param int $post_id Page ID.
+ */
+function is_confirmation_page( int $post_id ): bool {
+	$layouts = get_post_meta( $post_id, 'page_sections', true );
+
+	return is_array( $layouts ) && in_array( 'confirmation', $layouts, true );
+}
+
+/**
+ * Keep thank-you pages out of search results.
+ *
+ * @param array<string,bool|string> $robots Robots directives.
+ * @return array<string,bool|string>
+ */
+function noindex_confirmation_pages( array $robots ): array {
+	if ( is_page() && is_confirmation_page( (int) get_queried_object_id() ) ) {
+		$robots['noindex'] = true;
+	}
+
+	return $robots;
+}
+add_filter( 'wp_robots', __NAMESPACE__ . '\\noindex_confirmation_pages' );
+
+/**
+ * Leave thank-you pages out of the XML sitemap.
+ *
+ * @param array<string,mixed> $args      WP_Query args.
+ * @param string              $post_type Post type.
+ * @return array<string,mixed>
+ */
+function sitemap_without_confirmations( array $args, string $post_type ): array {
+	if ( 'page' !== $post_type ) {
+		return $args;
+	}
+
+	$ids = get_posts(
+		array(
+			'post_type'      => 'page',
+			'posts_per_page' => 20,
+			'fields'         => 'ids',
+			'meta_query'     => array( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- Sitemap generation only.
+				array(
+					'key'     => 'page_sections',
+					'value'   => '"confirmation"',
+					'compare' => 'LIKE',
+				),
+			),
+		)
+	);
+
+	if ( $ids ) {
+		$args['post__not_in'] = array_merge( (array) ( $args['post__not_in'] ?? array() ), $ids );
+	}
+
+	return $args;
+}
+add_filter( 'wp_sitemaps_posts_query_args', __NAMESPACE__ . '\\sitemap_without_confirmations', 10, 2 );

@@ -31,3 +31,14 @@ the school's own photos before launch.
 | doc-adek.jpg | Grand Mosque Abu Dhabi | CC0 | https://www.rawpixel.com/image/6023999/photo-image-public-domain-free-islamic |
 | doc-trade-license.jpg | Etihad towers Abu Dhabi | CC0 | https://www.rawpixel.com/image/6041575/photo-image-public-domain-water-free |
 | doc-calendar.jpg | open calendar short notes scribbled | CC0 | https://www.rawpixel.com/image/3299160/free-photo-image-calendar-time-plan |
+
+## images/nav-feature-*.jpg, love-uae-hero.jpg, news-flag-day.jpg
+
+Photos from the Figma design (header dropdown cards, Love for the UAE hero,
+Flag Day news card), resized. Placeholders: replace them with the school's
+own photos before launch.
+
+## images/love-uae-art-1…10.jpg
+
+Student artwork from the school's current Love for UAE blog page
+(https://seps-auh.com/blog-love-for-uae/), as used in the Figma design.

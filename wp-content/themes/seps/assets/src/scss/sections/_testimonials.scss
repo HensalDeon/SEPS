@@ -82,6 +82,12 @@
 	}
 }
 
+// Followed by the Alumni band (home): the dome is cut at the section edge
+// instead of bleeding into it, as in the updated design.
+.testimonials:has(+ .alumni) {
+	overflow: clip;
+}
+
 .testimonials--has-media {
 	@include mq-down(xl) {
 		padding-bottom: calc(var(--section-space) + 2rem);

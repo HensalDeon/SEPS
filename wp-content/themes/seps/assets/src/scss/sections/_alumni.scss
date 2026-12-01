@@ -1,0 +1,64 @@
+@use "../abstracts/mixins" as *;
+
+// Text + translucent highlight cards on brand blue (Alumni: home, Student Life).
+.alumni {
+	--focus-color: var(--color-accent);
+
+	padding-block: var(--section-space);
+	background: var(--color-brand);
+	color: var(--color-white);
+
+	&__inner {
+		display: grid;
+		gap: 2.5rem;
+		align-items: center;
+
+		@include mq(xl) {
+			grid-template-columns: minmax(0, 700fr) minmax(0, 868fr);
+			gap: clamp(2.5rem, 4.17vw, 5rem); // → 80
+		}
+	}
+
+	&__content {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 1.5rem;
+	}
+
+	&__text {
+		font-weight: var(--fw-light);
+	}
+
+	&__cards {
+		@include bare-list;
+
+		display: grid;
+		gap: 1.5rem;
+
+		@include mq(sm) {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+	}
+
+	&__card {
+		display: flex;
+		flex-direction: column;
+		gap: 0.5rem;
+		padding: 1.5rem;
+		border: 1px solid rgb(255 255 255 / 20%);
+		border-radius: 16px;
+		background: rgb(255 255 255 / 8%);
+	}
+
+	&__card-title {
+		color: var(--color-accent);
+		font-size: var(--fs-lg);
+		font-weight: var(--fw-semibold);
+		line-height: var(--lh-heading);
+	}
+
+	&__card-text {
+		font-weight: var(--fw-light);
+	}
+}

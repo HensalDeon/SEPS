@@ -22,6 +22,10 @@
  *     @type array  $cards        Repeater: image, title, text, link.
  *     @type int    $image        Side photo (circle on a lilac shape).
  *     @type string $decor        'none' | 'sun' | 'halves'.
+ *     @type string $card_style   'photo' | 'bordered' | 'document' (see photo-card).
+ *     @type bool   $filters      Filter tabs from the cards' topics (grid only).
+ *     @type string $list_title   Optional: list every card again below as
+ *                                download tiles (card list_label or title).
  * }
  */
 
@@ -69,6 +73,11 @@ if ( $seps_panel_title ) {
 	$seps_classes[] = 'card-list--spacious';
 }
 
+if ( in_array( $args['card_style'] ?? '', array( 'bordered', 'document' ), true ) ) {
+	$seps_classes[] = 'card-list--' . $args['card_style'];
+}
+
+$seps_tags = array();
 ob_start();
 foreach ( $seps_cards as $seps_card ) {
 	ob_start();
@@ -81,15 +90,23 @@ foreach ( $seps_cards as $seps_card ) {
 			'text'  => $seps_card['text'] ?? '',
 			'link'  => $seps_card['link'] ?? null,
 			'sizes' => $seps_card_sizes,
+			'tag'   => $seps_card['tag'] ?? '',
+			'style' => $args['card_style'] ?? 'photo',
 		)
 	);
 	$seps_card_html = trim( (string) ob_get_clean() );
+	$seps_tag       = trim( (string) ( $seps_card['tag'] ?? '' ) );
+
+	if ( '' !== $seps_tag ) {
+		$seps_tags[ sanitize_title( $seps_tag ) ] = $seps_tag;
+	}
 
 	if ( '' !== $seps_card_html ) {
 		printf(
-			'<li class="%1$s"%2$s>%3$s</li>',
+			'<li class="%1$s"%2$s%3$s>%4$s</li>',
 			$seps_carousel ? 'carousel__slide' : 'card-list__item',
 			$seps_carousel ? ' data-carousel-slide' : '',
+			'' !== $seps_tag ? ' data-filter-tag="' . esc_attr( sanitize_title( $seps_tag ) ) . '"' : '',
 			$seps_card_html // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped in the component.
 		);
 	}
@@ -178,10 +195,43 @@ $seps_items = (string) ob_get_clean();
 						></div>
 					</div>
 				<?php else : ?>
+					<?php if ( ! empty( $args['filters'] ) && count( $seps_tags ) > 1 ) : ?>
+						<ul class="filter-tabs card-list__filters" role="list" data-filter-tabs hidden>
+							<li><button type="button" class="filter-tabs__tab" aria-pressed="true" data-filter=""><?php esc_html_e( 'All', 'seps' ); ?></button></li>
+							<?php foreach ( $seps_tags as $seps_slug => $seps_label ) : ?>
+								<li><button type="button" class="filter-tabs__tab" aria-pressed="false" data-filter="<?php echo esc_attr( $seps_slug ); ?>"><?php echo esc_html( $seps_label ); ?></button></li>
+							<?php endforeach; ?>
+						</ul>
+					<?php endif; ?>
 					<ul class="card-list__grid card-list__grid--<?php echo esc_attr( (string) $seps_columns ); ?>" role="list">
 						<?php echo $seps_items; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Built from escaped components above. ?>
 					</ul>
 				<?php endif; ?>
+			</div>
+		<?php endif; ?>
+
+		<?php
+		$seps_list_title = trim( (string) ( $args['list_title'] ?? '' ) );
+		$seps_list       = array();
+		foreach ( $seps_cards as $seps_card ) {
+			$seps_link = seps_link_data( $seps_card['link'] ?? null );
+			if ( $seps_link ) {
+				$seps_label  = trim( (string) ( $seps_card['list_label'] ?? '' ) );
+				$seps_list[] = array(
+					'title' => '' !== $seps_label ? $seps_label : $seps_card['title'],
+					'url'   => $seps_link['url'],
+				);
+			}
+		}
+		?>
+		<?php if ( '' !== $seps_list_title && $seps_list ) : ?>
+			<div class="card-list__list">
+				<h3 class="card-list__list-title"><?php echo esc_html( sprintf( '%s (%d)', $seps_list_title, count( $seps_list ) ) ); ?></h3>
+				<ul class="card-list__tiles" role="list">
+					<?php foreach ( $seps_list as $seps_tile ) : ?>
+						<li><?php get_template_part( 'template-parts/components/document-tile', null, $seps_tile ); ?></li>
+					<?php endforeach; ?>
+				</ul>
 			</div>
 		<?php endif; ?>
 	</div>

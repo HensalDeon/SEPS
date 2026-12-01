@@ -9,7 +9,7 @@
  *     @type string $background 'white' | 'lilac' | 'navy'.
  *     @type string $heading    Heading.
  *     @type string $content    Text (HTML).
- *     @type array  $buttons    Repeater: link, style ('accent'|'primary').
+ *     @type array  $buttons    Repeater: link, style ('accent'|'primary'|'outline').
  *     @type int    $image      Attachment ID.
  *     @type string $image_size     'narrow' / 'fill' (fill the text height; 384 / 592px) | 'wide' (landscape)
  *                                  | 'large' (half width) | 'circle' / 'circle_small' / 'circle_large' (338 / 278 / 506px)
@@ -103,7 +103,7 @@ if ( $seps_image ) {
 			<?php
 			$seps_buttons = '';
 			foreach ( (array) ( $args['buttons'] ?? array() ) as $seps_button ) {
-				$seps_buttons .= seps_button( $seps_button['link'] ?? null, 'primary' === ( $seps_button['style'] ?? 'accent' ) ? 'primary' : 'accent' );
+				$seps_buttons .= seps_button( $seps_button['link'] ?? null, in_array( $seps_button['style'] ?? '', array( 'primary', 'outline' ), true ) ? $seps_button['style'] : 'accent' );
 			}
 			?>
 			<?php if ( $seps_buttons ) : ?>

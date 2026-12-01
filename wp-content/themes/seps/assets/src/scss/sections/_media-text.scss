@@ -50,6 +50,14 @@
 		gap: 1.5rem;
 	}
 
+	&__button {
+		align-self: flex-start;
+
+		@include mq(lg) {
+			margin-top: 0.5rem; // 32px below the cards
+		}
+	}
+
 	&__text {
 		font-weight: var(--fw-light);
 	}

@@ -20,6 +20,9 @@
  *     @type string $image_focus Part of the photo kept in view: 'top', 'upper' (default) or 'center'.
  *     @type string $layout  Page variant: 'standard' (default) or 'wide' (wide text, narrow photo).
  *     @type string $decor_position Page variant: 'auto' (default) or 'top' (near the top of the seam).
+ *     @type array  $breadcrumb Page variant: trail above the title, items of
+ *                              array{title:string,url:string} (see seps_breadcrumb()).
+ *     @type string $meta_html  Pre-escaped line under the intro (news articles).
  * }
  */
 
@@ -73,10 +76,24 @@ if ( ! $seps_image ) {
 <section class="<?php echo esc_attr( implode( ' ', $seps_classes ) ); ?>" aria-labelledby="<?php echo esc_attr( $seps_id ); ?>">
 	<div class="hero__panel">
 		<div class="hero__content">
+			<?php if ( ! empty( $args['breadcrumb'] ) && is_array( $args['breadcrumb'] ) ) : ?>
+				<nav class="hero__breadcrumb" aria-label="<?php esc_attr_e( 'Breadcrumb', 'seps' ); ?>">
+					<ol role="list">
+						<?php foreach ( $args['breadcrumb'] as $seps_crumb ) : ?>
+							<li><a href="<?php echo esc_url( (string) ( $seps_crumb['url'] ?? '' ) ); ?>"><?php echo esc_html( (string) ( $seps_crumb['title'] ?? '' ) ); ?></a></li>
+						<?php endforeach; ?>
+					</ol>
+				</nav>
+			<?php endif; ?>
+
 			<h1 id="<?php echo esc_attr( $seps_id ); ?>" class="hero__title"><?php echo seps_multiline( $seps_title ); ?></h1>
 
 			<?php if ( $seps_text ) : ?>
 				<p class="hero__text"><?php echo esc_html( $seps_text ); ?></p>
+			<?php endif; ?>
+
+			<?php if ( ! empty( $args['meta_html'] ) ) : ?>
+				<div class="hero__meta"><?php echo $args['meta_html']; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Pre-escaped by the caller. ?></div>
 			<?php endif; ?>
 
 			<?php if ( ! empty( $args['note'] ) ) : ?>

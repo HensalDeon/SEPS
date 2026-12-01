@@ -48,6 +48,10 @@ function page_section_templates(): array {
 		'accordion_panel' => 'accordion-panel',
 		'facilities'      => 'facilities',
 		'text'            => 'text',
+		'alumni'          => 'alumni',
+		'photo_grid'      => 'photo-grid',
+		'albums'          => 'albums',
+		'confirmation'    => 'confirmation',
 	);
 }
 
@@ -143,6 +147,16 @@ function page_section_layouts(): array {
 				),
 				field( 'ps_hero', 'text', 'textarea', __( 'Intro', 'seps' ), $text ),
 				field( 'ps_hero', 'note', 'text', __( 'Small note above the button', 'seps' ), array( 'placeholder' => 'Admissions 2026–2027' ) ),
+				field(
+					'ps_hero',
+					'breadcrumb_home',
+					'true_false',
+					__( 'Show a "Home" link above the title', 'seps' ),
+					array(
+						'ui'           => 1,
+						'instructions' => __( 'Pages inside another page (e.g. News & Events → All News) always show their path.', 'seps' ),
+					)
+				),
 				link_field( 'ps_hero', 'button', __( 'Button', 'seps' ) ),
 				link_field( 'ps_hero', 'button_2', __( 'Second button (white, optional)', 'seps' ) ),
 				image_field(
@@ -254,6 +268,7 @@ function page_section_layouts(): array {
 									),
 								)
 							),
+							link_field( 'ps_media_blocks', 'button', __( 'Button (optional)', 'seps' ) ),
 						),
 					)
 				),
@@ -331,6 +346,23 @@ function page_section_layouts(): array {
 				field( 'ps_message', 'role', 'text', __( 'Designation', 'seps' ) ),
 				image_field( 'ps_message', 'image', __( 'Photo', 'seps' ) ),
 				field( 'ps_message', 'quote', 'textarea', __( 'Pull quote', 'seps' ), array_merge( $text, array( 'rows' => 2 ) ) ),
+				$background( 'ps_message', array(
+						'lilac' => __( 'Lilac (rounded corner)', 'seps' ),
+						'white' => __( 'White', 'seps' ),
+					), 'lilac' ),
+				field(
+					'ps_message',
+					'layout',
+					'button_group',
+					__( 'Order', 'seps' ),
+					array(
+						'choices'       => array(
+							'default'  => __( 'Text, photo, quote', 'seps' ),
+							'reversed' => __( 'Quote, photo, text', 'seps' ),
+						),
+						'default_value' => 'default',
+					)
+				),
 			)
 		),
 
@@ -520,6 +552,55 @@ function page_section_layouts(): array {
 			'documents',
 			__( 'Documents', 'seps' ),
 			array(
+				field(
+					'ps_documents',
+					'style',
+					'button_group',
+					__( 'Style', 'seps' ),
+					array(
+						'choices'       => array(
+							'tiles' => __( 'Download tiles', 'seps' ),
+							'cards' => __( 'Photo cards (carousel)', 'seps' ),
+						),
+						'default_value' => 'tiles',
+					)
+				),
+				field(
+					'ps_documents',
+					'columns',
+					'button_group',
+					__( 'Tiles per row', 'seps' ),
+					array(
+						'choices'           => array(
+							'2' => '2',
+							'3' => '3',
+							'4' => '4',
+						),
+						'default_value'     => '3',
+						'conditional_logic' => array( array( array( 'field' => 'field_seps_ps_documents_style', 'operator' => '==', 'value' => 'tiles' ) ) ),
+					)
+				),
+				field(
+					'ps_documents',
+					'panel',
+					'true_false',
+					__( 'Navy panel behind the tiles', 'seps' ),
+					array(
+						'ui'                => 1,
+						'default_value'     => 1,
+						'conditional_logic' => array( array( array( 'field' => 'field_seps_ps_documents_style', 'operator' => '==', 'value' => 'tiles' ) ) ),
+					)
+				),
+				field(
+					'ps_documents',
+					'attached',
+					'true_false',
+					__( 'Continue the previous section', 'seps' ),
+					array(
+						'ui'           => 1,
+						'instructions' => __( 'No space above and a smaller heading, so the section reads as part of the lilac section before it (e.g. under Parent Handbook).', 'seps' ),
+					)
+				),
 				field( 'ps_documents', 'heading', 'text', __( 'Heading', 'seps' ) ),
 				field( 'ps_documents', 'intro', 'textarea', __( 'Intro', 'seps' ), $text ),
 				field(
@@ -533,7 +614,7 @@ function page_section_layouts(): array {
 						'collapsed'    => 'field_seps_ps_documents_items_title',
 						'sub_fields'   => array(
 							field( 'ps_documents_items', 'title', 'text', __( 'Title', 'seps' ), array( 'required' => 1 ) ),
-							image_field( 'ps_documents_items', 'image', __( 'Preview image', 'seps' ) ),
+							image_field( 'ps_documents_items', 'image', __( 'Preview image (photo cards only)', 'seps' ) ),
 							field(
 								'ps_documents_items',
 								'file',
@@ -544,7 +625,7 @@ function page_section_layouts(): array {
 									'return_format' => 'url',
 									'library'       => 'all',
 									'mime_types'    => 'pdf, jpg, jpeg, png, webp',
-									'instructions'  => __( 'Opens in a new tab when the card is clicked. Upload a new file here to replace the document.', 'seps' ),
+									'instructions'  => __( 'Opens in a new tab when the tile or card is clicked. Upload a new file here to replace the document.', 'seps' ),
 								)
 							),
 						),
@@ -616,6 +697,22 @@ function page_section_layouts(): array {
 				field( 'ps_cards', 'heading', 'text', __( 'Heading', 'seps' ) ),
 				$rich( 'ps_cards', 'intro', __( 'Intro', 'seps' ) ),
 				link_field( 'ps_cards', 'button', __( 'Button', 'seps' ) ),
+				link_field( 'ps_cards', 'button_2', __( 'Second button (outline)', 'seps' ) ),
+				field(
+					'ps_cards',
+					'columns',
+					'button_group',
+					__( 'Cards per row (large screens)', 'seps' ),
+					array(
+						'choices'       => array(
+							'2' => '2',
+							'3' => '3',
+							'4' => '4',
+						),
+						'default_value' => '2',
+						'instructions'  => __( 'With 3 or 4 per row, every card is the same width (the card Width setting is ignored).', 'seps' ),
+					)
+				),
 				field(
 					'ps_cards',
 					'icon_style',
@@ -720,6 +817,7 @@ function page_section_layouts(): array {
 									'choices'       => array(
 										'accent'  => __( 'Yellow', 'seps' ),
 										'primary' => __( 'Blue', 'seps' ),
+										'outline' => __( 'White outline (on navy)', 'seps' ),
 									),
 									'default_value' => 'accent',
 								)
@@ -962,6 +1060,7 @@ function page_section_layouts(): array {
 						'collapsed'    => 'field_seps_ps_cardlist_cards_title',
 						'sub_fields'   => array(
 							image_field( 'ps_cardlist_cards', 'image', __( 'Photo', 'seps' ), array( 'wrapper' => array( 'width' => '30' ) ) ),
+							field( 'ps_cardlist_cards', 'tag', 'text', __( 'Topic (optional)', 'seps' ), array( 'instructions' => __( 'Shown as a chip on bordered cards and used by the filter tabs, e.g. "Field Trips".', 'seps' ) ) ),
 							field( 'ps_cardlist_cards', 'title', 'text', __( 'Title', 'seps' ), array( 'required' => 1 ) ),
 							field( 'ps_cardlist_cards', 'text', 'textarea', __( 'Text', 'seps' ), $text ),
 							link_field(
@@ -969,6 +1068,13 @@ function page_section_layouts(): array {
 								'link',
 								__( 'Link', 'seps' ),
 								array( 'instructions' => __( 'With link text: shown as a button. Without: the whole card is clickable.', 'seps' ) )
+							),
+							field(
+								'ps_cardlist_cards',
+								'list_label',
+								'text',
+								__( 'Short title in the list below (optional)', 'seps' ),
+								array( 'instructions' => __( 'Used only when the section has a "List of all cards" title. Defaults to the card title.', 'seps' ) )
 							),
 						),
 					)
@@ -978,6 +1084,38 @@ function page_section_layouts(): array {
 					'image',
 					__( 'Side photo (optional)', 'seps' ),
 					array( 'instructions' => __( 'Shown in a circle on a lilac shape to the right of the cards.', 'seps' ) )
+				),
+				field(
+					'ps_cardlist',
+					'card_style',
+					'button_group',
+					__( 'Card style', 'seps' ),
+					array(
+						'choices'       => array(
+							'photo'    => __( 'Photo card', 'seps' ),
+							'bordered' => __( 'Bordered, with topic', 'seps' ),
+							'document' => __( 'Document (no photo)', 'seps' ),
+						),
+						'default_value' => 'photo',
+						'instructions'  => __( 'Document cards show the file type of their link (e.g. PDF) instead of a photo.', 'seps' ),
+					)
+				),
+				field(
+					'ps_cardlist',
+					'filters',
+					'true_false',
+					__( 'Filter tabs (by card topic)', 'seps' ),
+					array(
+						'ui'           => 1,
+						'instructions' => __( 'Grid only. "All" plus one tab per topic, in the order they first appear.', 'seps' ),
+					)
+				),
+				field(
+					'ps_cardlist',
+					'list_title',
+					'text',
+					__( 'List of all cards: title (optional)', 'seps' ),
+					array( 'instructions' => __( 'E.g. "All School Policies". Lists every card below the cards as download tiles, in the order above; the count is added automatically.', 'seps' ) )
 				),
 				field(
 					'ps_cardlist',
@@ -1217,6 +1355,134 @@ function page_section_layouts(): array {
 						),
 					)
 				),
+				field( 'ps_facilities', 'note_title', 'text', __( 'Strip under the photos: title', 'seps' ), array( 'instructions' => __( 'Optional, e.g. "School Clinic". Shown with a plus icon.', 'seps' ) ) ),
+				field( 'ps_facilities', 'note_text', 'textarea', __( 'Strip under the photos: text', 'seps' ), $text ),
+			)
+		),
+
+		'layout_seps_ps_alumni'     => $layout(
+			'alumni',
+			__( 'Text + highlight cards (e.g. Alumni)', 'seps' ),
+			array(
+				field( 'ps_alumni', 'heading', 'text', __( 'Heading', 'seps' ) ),
+				field( 'ps_alumni', 'text', 'textarea', __( 'Text', 'seps' ), $text ),
+				link_field( 'ps_alumni', 'button', __( 'Button', 'seps' ) ),
+				field(
+					'ps_alumni',
+					'cards',
+					'repeater',
+					__( 'Cards', 'seps' ),
+					array(
+						'layout'       => 'table',
+						'button_label' => __( 'Add card', 'seps' ),
+						'sub_fields'   => array(
+							field( 'ps_alumni_cards', 'title', 'text', __( 'Title', 'seps' ) ),
+							field( 'ps_alumni_cards', 'text', 'textarea', __( 'Text', 'seps' ), $text ),
+						),
+					)
+				),
+			)
+		),
+
+		'layout_seps_ps_photo_grid' => $layout(
+			'photo_grid',
+			__( 'Photo grid (opens full screen)', 'seps' ),
+			array(
+				field( 'ps_photo_grid', 'heading', 'text', __( 'Heading', 'seps' ) ),
+				field( 'ps_photo_grid', 'intro', 'textarea', __( 'Intro', 'seps' ), $text ),
+				field(
+					'ps_photo_grid',
+					'photos',
+					'gallery',
+					__( 'Photos', 'seps' ),
+					array(
+						'return_format' => 'id',
+						'preview_size'  => 'medium',
+						'library'       => 'all',
+						'mime_types'    => 'jpg,jpeg,png,webp,avif',
+						'instructions'  => __( 'Drag to reorder. Each photo opens full screen; its caption (or alt text) is shown there.', 'seps' ),
+					)
+				),
+				field(
+					'ps_photo_grid',
+					'columns',
+					'button_group',
+					__( 'Photos per row (large screens)', 'seps' ),
+					array(
+						'choices'       => array(
+							'4' => '4',
+							'5' => '5',
+						),
+						'default_value' => '5',
+					)
+				),
+			)
+		),
+
+		'layout_seps_ps_albums'     => $layout(
+			'albums',
+			__( 'Photo albums (by school year)', 'seps' ),
+			array(
+				field(
+					'ps_albums',
+					'heading',
+					'text',
+					__( 'Heading (optional)', 'seps' ),
+					array( 'instructions' => __( 'Lists the albums from Photo Albums, with a tab per school year. Albums link back to the page that has this section.', 'seps' ) )
+				),
+				field(
+					'ps_albums',
+					'per_page',
+					'number',
+					__( 'Albums per page', 'seps' ),
+					array(
+						'default_value' => 8,
+						'min'           => 4,
+						'max'           => 48,
+						'step'          => 4,
+					)
+				),
+			)
+		),
+
+		'layout_seps_ps_confirmation' => $layout(
+			'confirmation',
+			__( 'Confirmation (thank-you message)', 'seps' ),
+			array(
+				field(
+					'ps_confirmation',
+					'heading',
+					'text',
+					__( 'Heading', 'seps' ),
+					array( 'instructions' => __( 'Thank-you pages are opened by forms after sending (Contact → Contact Forms → Additional Settings: "seps_redirect: /page-address/"). They are hidden from search engines.', 'seps' ) )
+				),
+				field(
+					'ps_confirmation',
+					'text',
+					'textarea',
+					__( 'Text', 'seps' ),
+					array(
+						'rows'         => 3,
+						'new_lines'    => '',
+						'instructions' => __( '{reference} is replaced by the registration reference number; without one, the sentence containing it is left out. {phone} is the phone number from Site Settings.', 'seps' ),
+					)
+				),
+				field( 'ps_confirmation', 'steps_heading', 'text', __( 'Steps: heading', 'seps' ), array( 'placeholder' => 'What happens next' ) ),
+				field(
+					'ps_confirmation',
+					'steps',
+					'repeater',
+					__( 'Steps (optional)', 'seps' ),
+					array(
+						'layout'       => 'table',
+						'button_label' => __( 'Add step', 'seps' ),
+						'sub_fields'   => array(
+							field( 'ps_confirmation_steps', 'text', 'text', __( 'Step', 'seps' ) ),
+						),
+					)
+				),
+				link_field( 'ps_confirmation', 'button', __( 'Button (blue)', 'seps' ) ),
+				link_field( 'ps_confirmation', 'button_2', __( 'Second button (lilac)', 'seps' ) ),
 			)
 		),
 
@@ -1225,6 +1491,17 @@ function page_section_layouts(): array {
 			__( 'Text', 'seps' ),
 			array(
 				field( 'ps_text', 'heading', 'text', __( 'Heading', 'seps' ) ),
+				field( 'ps_text', 'note', 'text', __( 'Small note above the text', 'seps' ), array( 'placeholder' => 'Last updated: 30 November 2026' ) ),
+				field(
+					'ps_text',
+					'toc',
+					'true_false',
+					__( '"On this page" list', 'seps' ),
+					array(
+						'ui'           => 1,
+						'instructions' => __( 'Lists the text’s Heading 2s beside it, linking to each.', 'seps' ),
+					)
+				),
 				field(
 					'ps_text',
 					'content',
@@ -1234,6 +1511,18 @@ function page_section_layouts(): array {
 						'tabs'         => 'all',
 						'toolbar'      => 'full',
 						'media_upload' => 1,
+					)
+				),
+				field( 'ps_text', 'box_heading', 'text', __( 'Box after the text: heading', 'seps' ), array( 'placeholder' => 'Questions about this page?' ) ),
+				field(
+					'ps_text',
+					'box_text',
+					'textarea',
+					__( 'Box after the text: text', 'seps' ),
+					array(
+						'rows'         => 2,
+						'new_lines'    => '',
+						'instructions' => __( '{email} and {phone} become links to the email address and phone number in Site Settings.', 'seps' ),
 					)
 				),
 			)

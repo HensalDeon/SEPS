@@ -142,6 +142,61 @@ function register(): void {
 			'rewrite'           => false,
 		)
 	);
+
+	// Photo albums: listed on the Photo Gallery page by school year, each
+	// with its own page (/photo-gallery/album-name/).
+	register_post_type(
+		'seps_album',
+		array(
+			'labels'        => array(
+				'name'                  => __( 'Photo Albums', 'seps-core' ),
+				'singular_name'         => __( 'Album', 'seps-core' ),
+				'add_new_item'          => __( 'Add album', 'seps-core' ),
+				'edit_item'             => __( 'Edit album', 'seps-core' ),
+				'new_item'              => __( 'New album', 'seps-core' ),
+				'view_item'             => __( 'View album', 'seps-core' ),
+				'search_items'          => __( 'Search albums', 'seps-core' ),
+				'not_found'             => __( 'No albums found.', 'seps-core' ),
+				'not_found_in_trash'    => __( 'No albums found in Trash.', 'seps-core' ),
+				'featured_image'        => __( 'Cover photo', 'seps-core' ),
+				'set_featured_image'    => __( 'Set cover photo', 'seps-core' ),
+				'remove_featured_image' => __( 'Remove cover photo', 'seps-core' ),
+				'use_featured_image'    => __( 'Use as cover photo', 'seps-core' ),
+				'menu_name'             => __( 'Photo Albums', 'seps-core' ),
+			),
+			'public'        => true,
+			'has_archive'   => false, // Listed by the Photo Gallery page.
+			'show_in_rest'  => true,
+			'menu_icon'     => 'dashicons-format-gallery',
+			'menu_position' => 24,
+			'supports'      => array( 'title', 'excerpt', 'thumbnail', 'revisions' ),
+			'rewrite'       => array(
+				'slug'       => 'photo-gallery',
+				'with_front' => false,
+			),
+		)
+	);
+
+	register_taxonomy(
+		'seps_school_year',
+		'seps_album',
+		array(
+			'labels'            => array(
+				'name'          => __( 'School years', 'seps-core' ),
+				'singular_name' => __( 'School year', 'seps-core' ),
+				'add_new_item'  => __( 'Add school year', 'seps-core' ),
+				'edit_item'     => __( 'Edit school year', 'seps-core' ),
+				'search_items'  => __( 'Search school years', 'seps-core' ),
+			),
+			'description'       => __( 'Name a year like "2026–27" and give it the slug "2026-27": the gallery tabs are sorted newest first by slug.', 'seps-core' ),
+			'public'            => false,
+			'show_ui'           => true,
+			'show_in_rest'      => true,
+			'show_admin_column' => true,
+			'hierarchical'      => true, // Checkbox list in the editor.
+			'rewrite'           => false,
+		)
+	);
 }
 add_action( 'init', __NAMESPACE__ . '\\register' );
 

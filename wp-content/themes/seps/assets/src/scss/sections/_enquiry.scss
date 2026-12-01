@@ -443,8 +443,13 @@
 	}
 
 	// Repeatable groups (siblings): shown groups join the step's grid.
-	&__repeat {
+	&__repeat,
+	&__group {
 		display: contents;
+	}
+
+	&__group[hidden] {
+		display: none;
 	}
 
 	&__add {

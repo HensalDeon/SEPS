@@ -37,6 +37,42 @@
 			grid-template-columns: repeat(3, minmax(0, 1fr));
 		}
 	}
+
+	// Optional strip under the grid, e.g. "School Clinic".
+	&__note {
+		display: flex;
+		align-items: flex-start;
+		gap: 1.5rem;
+		margin-top: 2rem;
+		padding: 1.75rem 2rem;
+		border-radius: 20px;
+		background: var(--color-lilac);
+
+		@include mq(md) {
+			align-items: center;
+		}
+	}
+
+	&__note-icon {
+		flex-shrink: 0;
+	}
+
+	&__note-body {
+		display: flex;
+		flex-direction: column;
+		gap: 0.375rem;
+	}
+
+	&__note-title {
+		color: var(--color-brand);
+		font-size: clamp(1.25rem, 1.15rem + 0.3vw, 1.5rem); // → 24
+		font-weight: var(--fw-semibold);
+		line-height: var(--lh-heading);
+	}
+
+	&__note-text {
+		font-weight: var(--fw-light);
+	}
 }
 
 .facility {

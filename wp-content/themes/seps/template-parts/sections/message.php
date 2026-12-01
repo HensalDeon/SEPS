@@ -11,6 +11,8 @@
  *     @type string $role    Designation.
  *     @type int    $image   Attachment ID.
  *     @type string $quote   Pull quote.
+ *     @type string $background 'lilac' (default, rounded corner) or 'white'.
+ *     @type string $layout     'default' (text, photo, quote) or 'reversed'.
  * }
  */
 
@@ -41,7 +43,19 @@ $seps_glyph = seps_icon( 'quote-mark', 33, '', 44 );
 $seps_open  = '<span class="quote-mark" aria-hidden="true">' . $seps_glyph . $seps_glyph . '</span>';
 $seps_close = '<span class="quote-mark quote-mark--close" aria-hidden="true">' . $seps_glyph . $seps_glyph . '</span>';
 ?>
-<section class="message<?php echo $seps_quote ? ' message--has-quote' : ''; ?>"<?php echo $seps_heading ? ' aria-labelledby="' . esc_attr( $seps_id ) . '"' : ''; ?>>
+<?php
+$seps_classes = array( 'message' );
+if ( $seps_quote ) {
+	$seps_classes[] = 'message--has-quote';
+}
+if ( 'white' === ( $args['background'] ?? '' ) ) {
+	$seps_classes[] = 'message--white';
+}
+if ( 'reversed' === ( $args['layout'] ?? '' ) ) {
+	$seps_classes[] = 'message--reversed';
+}
+?>
+<section class="<?php echo esc_attr( implode( ' ', $seps_classes ) ); ?>"<?php echo $seps_heading ? ' aria-labelledby="' . esc_attr( $seps_id ) . '"' : ''; ?>>
 	<?php echo seps_decor( 'flower-brand', 'message__decor' ); ?>
 
 	<div class="container message__inner">

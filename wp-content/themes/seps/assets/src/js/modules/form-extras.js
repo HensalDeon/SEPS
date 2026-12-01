@@ -55,7 +55,61 @@ function initUpload( input ) {
 	[ 'dragleave', 'drop' ].forEach( ( type ) => input.addEventListener( type, () => box.classList.remove( 'is-dragover' ) ) );
 }
 
+/**
+ * Conditional groups: [data-show-if="field:value"] shows only while the radio
+ * or select `field` has `value` (e.g. the guardian's details). Visible
+ * without JS; hidden inputs still post (empty), so validation keeps working.
+ *
+ * @param {HTMLElement} group Group element.
+ */
+function initShowIf( group ) {
+	const form = group.closest( 'form' );
+	const [ name, value ] = group.dataset.showIf.split( ':' );
+
+	if ( ! form ) {
+		return;
+	}
+
+	const update = () => {
+		group.hidden = ( form.elements[ name ]?.value ?? '' ) !== value;
+	};
+
+	form.addEventListener( 'change', ( event ) => {
+		if ( event.target.name === name ) {
+			update();
+		}
+	} );
+	form.addEventListener( 'reset', () => window.setTimeout( update ) );
+	update();
+}
+
+/**
+ * After a successful send, go to the form's thank-you page (data-redirect,
+ * from the form's Additional Settings), passing the reference number of
+ * registrations.
+ *
+ * @param {CustomEvent} event wpcf7mailsent event.
+ */
+function redirectAfterSend( event ) {
+	const url = event.target.dataset?.redirect;
+
+	if ( ! url ) {
+		return;
+	}
+
+	const target = new URL( url, window.location.href );
+	const reference = event.detail?.apiResponse?.seps_reference;
+
+	if ( reference ) {
+		target.searchParams.set( 'ref', reference );
+	}
+
+	window.location.assign( target.toString() );
+}
+
 export default function initFormExtras() {
 	document.querySelectorAll( '[data-repeat-add]' ).forEach( initRepeat );
 	document.querySelectorAll( '.enquiry__drop input[type="file"]' ).forEach( initUpload );
+	document.querySelectorAll( '[data-show-if]' ).forEach( initShowIf );
+	document.addEventListener( 'wpcf7mailsent', redirectAfterSend );
 }

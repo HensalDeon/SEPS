@@ -14,6 +14,8 @@
  *     @type string $heading     Heading.
  *     @type string $intro       Intro (HTML).
  *     @type array  $button      SCF link.
+ *     @type array  $button_2    SCF link (white outline).
+ *     @type string $columns     Cards per row on large screens: '2' | '3' | '4'.
  *     @type string $icon_style  'above' | 'inline'.
  *     @type array  $cards       Repeater: icon, title, width, text (HTML), rows (label, value).
  *     @type int    $image       Attachment ID.
@@ -44,7 +46,11 @@ $seps_image      = seps_image(
 	)
 );
 
+$seps_columns = in_array( (string) ( $args['columns'] ?? '2' ), array( '3', '4' ), true ) ? (string) $args['columns'] : '2';
 $seps_classes = array( 'info-cards', 'info-cards--' . $seps_background );
+if ( '2' !== $seps_columns ) {
+	$seps_classes[] = 'info-cards--cols-' . $seps_columns;
+}
 if ( ! empty( $args['compact'] ) ) {
 	$seps_classes[] = 'info-cards--compact';
 }
@@ -65,7 +71,12 @@ if ( $seps_image ) {
 				<?php if ( $seps_intro ) : ?>
 					<div class="info-cards__intro rich-text"><?php echo wp_kses_post( $seps_intro ); ?></div>
 				<?php endif; ?>
-				<?php echo seps_button( $args['button'] ?? null, 'accent' ); ?>
+				<?php
+				$seps_buttons = seps_button( $args['button'] ?? null, 'accent' ) . seps_button( $args['button_2'] ?? null, 'navy' === $seps_background ? 'outline' : 'soft' );
+				if ( $seps_buttons ) {
+					echo '<div class="info-cards__buttons">' . $seps_buttons . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Built from seps_button().
+				}
+				?>
 			</header>
 		<?php endif; ?>
 

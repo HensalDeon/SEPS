@@ -361,8 +361,22 @@ function seps_render_page_sections( int $post_id ): int {
 			continue;
 		}
 
-		if ( 'page_hero' === $layout && '' === trim( (string) ( $row['title'] ?? '' ) ) ) {
-			$row['title'] = get_the_title( $post_id );
+		if ( 'page_hero' === $layout ) {
+			if ( '' === trim( (string) ( $row['title'] ?? '' ) ) ) {
+				$row['title'] = get_the_title( $post_id );
+			}
+
+			// Child pages (e.g. News & Events → All News) show where they sit;
+			// other pages can show a "Home" link (e.g. Privacy Policy).
+			$row['breadcrumb'] = seps_breadcrumb( $post_id );
+			if ( ! $row['breadcrumb'] && ! empty( $row['breadcrumb_home'] ) ) {
+				$row['breadcrumb'] = array(
+					array(
+						'title' => __( 'Home', 'seps' ),
+						'url'   => home_url( '/' ),
+					),
+				);
+			}
 		}
 
 		// Optional Section ID so links can jump to a section (e.g. /academics/#mandatory-disclosure).
@@ -376,6 +390,42 @@ function seps_render_page_sections( int $post_id ): int {
 	}
 
 	return $rendered;
+}
+
+/**
+ * Breadcrumb trail above a hero: Home, then the page's parent pages. Empty
+ * for top-level pages (they need none).
+ *
+ * @param int $post_id Page ID, or 0 to start from $parents only.
+ * @param int ...$extra IDs of further pages/posts to append after the
+ *                      ancestors (e.g. the All News page for an article).
+ * @return array<int,array{title:string,url:string}>
+ */
+function seps_breadcrumb( int $post_id, int ...$extra ): array {
+	$ids = $post_id ? array_reverse( get_post_ancestors( $post_id ) ) : array();
+	$ids = array_merge( $ids, $extra );
+
+	if ( ! $ids ) {
+		return array();
+	}
+
+	$items = array(
+		array(
+			'title' => __( 'Home', 'seps' ),
+			'url'   => home_url( '/' ),
+		),
+	);
+
+	foreach ( $ids as $id ) {
+		if ( $id && (int) get_option( 'page_on_front' ) !== $id ) {
+			$items[] = array(
+				'title' => get_the_title( $id ),
+				'url'   => (string) get_permalink( $id ),
+			);
+		}
+	}
+
+	return $items;
 }
 
 /*
@@ -441,6 +491,7 @@ function seps_social_networks(): array {
 		'facebook'  => __( 'Facebook', 'seps' ),
 		'x'         => __( 'X (Twitter)', 'seps' ),
 		'instagram' => __( 'Instagram', 'seps' ),
+		'youtube'   => __( 'YouTube', 'seps' ),
 	);
 }
 

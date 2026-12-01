@@ -49,6 +49,37 @@
 		max-width: 48.1875rem; // 771
 	}
 
+	// "Home  /  News & Events" trail on child pages and articles.
+	&__breadcrumb ol {
+		@include bare-list;
+
+		display: flex;
+		flex-wrap: wrap;
+		color: var(--color-lilac);
+		line-height: 1.5;
+
+		li + li::before {
+			content: "/";
+			margin-inline: 0.75rem;
+		}
+
+		a:hover {
+			color: var(--color-white);
+			text-decoration: underline;
+			text-underline-offset: 0.2em;
+		}
+	}
+
+	// Category chip, date and reading time (news articles).
+	&__meta {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.875rem;
+		color: var(--color-white);
+		line-height: 1.5;
+	}
+
 	&__title {
 		color: var(--color-accent);
 		font-size: var(--fs-display);

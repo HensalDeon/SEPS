@@ -69,6 +69,33 @@
 		@include rounded-photo(488, 608);
 	}
 
+	&--white {
+		border-bottom-right-radius: 0;
+		background: var(--color-white);
+	}
+
+	// Quote, photo, text (e.g. About Our Vice Principal).
+	&--reversed {
+		@include mq(xl) {
+			.message__inner {
+				grid-template-columns: minmax(0, 366fr) minmax(0, 488fr) minmax(0, 622fr);
+				column-gap: clamp(3rem, 3.75vw, 4.5rem); // → 72
+			}
+
+			.message__quote {
+				order: -1;
+			}
+
+			.message__media {
+				order: 0;
+			}
+
+			.message__content {
+				order: 1;
+			}
+		}
+	}
+
 	&__quote {
 		color: var(--color-text);
 		font-size: clamp(1.25rem, 1.15rem + 0.3vw, 1.5rem); // → 24

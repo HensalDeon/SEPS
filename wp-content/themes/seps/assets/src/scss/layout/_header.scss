@@ -328,7 +328,6 @@
 		width: auto;
 	}
 
-	// Single-level menu by design: no dropdowns (see masthead.php, depth 1).
 	&__menu {
 		@include bare-list;
 
@@ -338,17 +337,38 @@
 		@include mq(nav) {
 			flex-direction: row;
 			align-items: center;
-			gap: clamp(1rem, -1.6rem + 3.4vw, 2rem);
+			gap: clamp(1rem, -1.6rem + 3.4vw, 1.75rem); // → 28 @1920
 		}
 	}
 
-	a {
+	// Static on desktop so the dropdown panel is positioned against the
+	// masthead (full width), not the item.
+	&__item {
+		@include mq-down(nav) {
+			border-bottom: 1px solid var(--color-lilac);
+		}
+	}
+
+	&__row {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.375rem;
+
+		@include mq(nav) {
+			justify-content: flex-start;
+		}
+	}
+
+	&__link {
 		display: block;
+		flex: 1;
 		padding-block: 0.875rem;
 		font-size: var(--fs-md);
 		transition: color var(--duration);
 
 		@include mq(nav) {
+			flex: none;
 			padding-block: 0.5rem;
 			font-size: var(--fs-base);
 			white-space: nowrap;
@@ -360,9 +380,253 @@
 		}
 	}
 
-	&__menu > .menu-item {
-		@include mq-down(nav) {
-			border-bottom: 1px solid var(--color-lilac);
+	&__toggle {
+		display: grid;
+		place-items: center;
+		width: 2.75rem;
+		height: 2.75rem;
+		margin-inline-end: -0.75rem;
+		color: inherit;
+		transition: color var(--duration);
+
+		@include mq(nav) {
+			width: auto;
+			height: auto;
+			margin: 0;
+			padding-block: 0.75rem;
+		}
+
+		&:hover {
+			color: var(--color-brand);
+		}
+	}
+
+	&__chevron {
+		transition: transform var(--duration) var(--ease-out);
+	}
+
+	&__item.is-current > &__row,
+	&__item.is-open > &__row {
+		color: var(--color-brand);
+	}
+
+	&__toggle[aria-expanded="true"] &__chevron {
+		transform: rotate(180deg);
+	}
+}
+
+// -----------------------------------------------------------------------------
+// Dropdown panel (mega menu)
+// -----------------------------------------------------------------------------
+
+.mega {
+	display: none;
+
+	.is-open > & {
+		display: block;
+	}
+
+	// Desktop: a panel under the masthead, right-aligned with the container,
+	// dimming the page below it. The dim is a spread shadow clipped at the
+	// panel's top edge so the header itself stays bright.
+	@include mq(nav) {
+		position: absolute;
+		top: 100%;
+		right: max(var(--gutter), (100% - var(--container-max)) / 2);
+		display: block;
+		width: max-content;
+		max-width: min(var(--container-max), 100% - 2 * var(--gutter));
+		border-top: 1px solid var(--color-lilac);
+		border-radius: 0 0 20px 20px;
+		background: var(--color-white);
+		box-shadow:
+			0 16px 40px rgb(0 0 0 / 18%),
+			0 0 0 100vmax rgb(24 29 88 / 45%);
+		clip-path: inset(0 -100vmax -100vmax);
+		visibility: hidden;
+		opacity: 0;
+		transition: opacity var(--duration) var(--ease-out), visibility var(--duration);
+
+		.is-open > & {
+			visibility: visible;
+			opacity: 1;
+		}
+
+		// Hover bridge across the gap between the menu item and the panel.
+		&::before {
+			content: "";
+			position: absolute;
+			bottom: 100%;
+			left: 0;
+			width: 100%;
+			height: 2.5rem;
+		}
+	}
+
+	&__inner {
+		display: flex;
+		flex-direction: column;
+		gap: 1.25rem;
+		padding: 0.25rem 0 1.25rem;
+
+		@include mq(nav) {
+			flex-direction: row;
+			align-items: flex-start;
+			gap: clamp(1.5rem, -4.5rem + 6.667vw, 3.5rem); // 24 @1440 → 56
+			padding: 2.5rem clamp(2rem, -1rem + 3.333vw, 3rem); // 40 / 32 → 48
+		}
+	}
+
+	&__col {
+		display: flex;
+		flex-direction: column;
+		gap: 0.375rem;
+		min-width: 0;
+
+		@include mq(nav) {
+			flex: 0 1 auto;
+			width: 20.625rem; // 330: sets the panel's natural width
+		}
+	}
+
+	&__heading {
+		margin-bottom: 0.625rem;
+		color: var(--color-gold);
+		font-size: 0.8125rem;
+		font-weight: var(--fw-semibold);
+		line-height: 1.4;
+		letter-spacing: 0.09em;
+		text-transform: uppercase;
+	}
+
+	&__links {
+		@include bare-list;
+
+		display: flex;
+		flex-direction: column;
+		gap: 0.375rem;
+	}
+
+	&__link {
+		display: flex;
+		flex-direction: column;
+		gap: 0.125rem;
+		padding: 0.5rem 0.875rem;
+		border-radius: var(--radius);
+		line-height: 1.4;
+		transition: background-color var(--duration);
+
+		@include mq(nav) {
+			padding-block: 0.75rem;
+		}
+
+		&:hover,
+		&:focus-visible {
+			background: var(--color-lilac-tint);
+		}
+	}
+
+	&__link-title {
+		color: var(--color-brand);
+		font-size: var(--fs-base);
+		font-weight: var(--fw-medium);
+
+		@include mq(nav) {
+			font-size: 1.0625rem; // 17
+		}
+	}
+
+	&__link-desc {
+		display: none;
+		color: var(--color-text);
+		font-size: var(--fs-sm);
+		font-weight: var(--fw-light);
+
+		@include mq(nav) {
+			display: block;
+		}
+	}
+
+	&__external {
+		font-size: 0.85em;
+	}
+
+	// Photo card: desktop only (the drawer stays a compact list).
+	&__feature {
+		display: none;
+
+		@include mq(nav) {
+			display: flex;
+			flex: 0 0 clamp(18.75rem, 20.833vw, 25rem); // 300 @1440 → 400
+			flex-direction: column;
+			gap: 0.875rem;
+			overflow: hidden;
+			padding-bottom: 1.75rem;
+			border-radius: 16px;
+			background: var(--color-navy);
+			color: var(--color-white);
+		}
+	}
+
+	&__photo {
+		width: 100%;
+		height: 11.25rem; // 180
+		object-fit: cover;
+	}
+
+	&__feature-body {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 0.75rem;
+		padding-inline: 1.75rem;
+		line-height: 1.4;
+	}
+
+	&__feature-title {
+		color: var(--color-accent);
+		font-size: 1.375rem; // 22
+		font-weight: var(--fw-semibold);
+	}
+
+	&__feature-text {
+		font-size: 0.9375rem; // 15
+		font-weight: var(--fw-light);
+	}
+
+	&__cta {
+		min-height: 0;
+		padding: 0.625rem 1.375rem;
+		font-size: 0.9375rem;
+		font-weight: var(--fw-medium);
+		line-height: 1.4;
+	}
+}
+
+@include reduced-motion {
+	.mega,
+	.site-nav__chevron {
+		transition: none;
+	}
+}
+
+// Without JavaScript: open dropdowns on hover/focus (desktop) and show them
+// expanded in the inline mobile menu.
+.no-js {
+	@include mq(nav) {
+		.has-dropdown:is(:hover, :focus-within) > .mega {
+			visibility: visible;
+			opacity: 1;
+		}
+	}
+
+	@include mq-down(nav) {
+		.mega {
+			display: block;
+		}
+
+		.site-nav__toggle {
+			display: none;
 		}
 	}
 }

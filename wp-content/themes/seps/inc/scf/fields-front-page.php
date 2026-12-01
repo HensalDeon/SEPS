@@ -22,14 +22,17 @@ defined( 'ABSPATH' ) || exit;
  */
 function front_page_sections(): array {
 	return array(
+		'announcement'   => __( 'Announcement', 'seps' ),
 		'hero'         => __( 'Hero', 'seps' ),
 		'about'        => __( 'About', 'seps' ),
 		'programs'     => __( 'Programs', 'seps' ),
 		'student_life' => __( 'Student Life', 'seps' ),
 		'principal'    => __( 'Principal', 'seps' ),
+		'vice_principal' => __( 'Vice Principal', 'seps' ),
 		'facilities'   => __( 'Facilities', 'seps' ),
 		'highlights'   => __( 'Highlights', 'seps' ),
 		'testimonials' => __( 'Testimonials', 'seps' ),
+		'alumni'       => __( 'Alumni', 'seps' ),
 		'faq'          => __( 'FAQs', 'seps' ),
 		'news'         => __( 'News', 'seps' ),
 	);
@@ -51,7 +54,37 @@ function front_page_section_fields(): array {
 		'new_lines' => '',
 	);
 
+	$leader = static fn( string $p ): array => array(
+		field( $p, 'heading', 'text', __( 'Heading', 'seps' ) ),
+		field(
+			$p,
+			'message',
+			'textarea',
+			__( 'Message', 'seps' ),
+			array(
+				'rows'         => 8,
+				'new_lines'    => 'wpautop',
+				'instructions' => __( 'Separate paragraphs with a blank line.', 'seps' ),
+			)
+		),
+		image_field( $p, 'image', __( 'Photo', 'seps' ) ),
+		field( $p, 'name', 'text', __( 'Name', 'seps' ) ),
+		field( $p, 'role', 'text', __( 'Designation', 'seps' ) ),
+		link_field( $p, 'button', __( 'Button', 'seps' ) ),
+	);
+
 	return array(
+		'announcement' => array(
+			field(
+				'announcement',
+				'text',
+				'text',
+				__( 'Text', 'seps' ),
+				array( 'instructions' => __( 'Yellow bar under the header. Visitors can close it; a changed text or link shows again.', 'seps' ) )
+			),
+			link_field( 'announcement', 'link', __( 'Link (underlined after the text)', 'seps' ) ),
+		),
+
 		'hero'         => array(
 			field( 'hero', 'title', 'textarea', __( 'Heading', 'seps' ), array_merge( $heading_args, array( 'required' => 1 ) ) ),
 			field( 'hero', 'text', 'textarea', __( 'Intro', 'seps' ), $text_args ),
@@ -134,23 +167,9 @@ function front_page_section_fields(): array {
 			field( 'student_life', 'stat_text', 'textarea', __( 'Statistic description', 'seps' ), $text_args ),
 		),
 
-		'principal'    => array(
-			field( 'principal', 'heading', 'text', __( 'Heading', 'seps' ) ),
-			field(
-				'principal',
-				'message',
-				'textarea',
-				__( 'Message', 'seps' ),
-				array(
-					'rows'         => 8,
-					'new_lines'    => 'wpautop',
-					'instructions' => __( 'Separate paragraphs with a blank line.', 'seps' ),
-				)
-			),
-			image_field( 'principal', 'image', __( 'Photo', 'seps' ) ),
-			field( 'principal', 'name', 'text', __( 'Name', 'seps' ) ),
-			field( 'principal', 'role', 'text', __( 'Designation', 'seps' ) ),
-		),
+		'principal'    => $leader( 'principal' ),
+
+		'vice_principal' => $leader( 'vice_principal' ),
 
 		'facilities'   => array(
 			field( 'facilities', 'heading', 'text', __( 'Heading', 'seps' ) ),
@@ -182,6 +201,8 @@ function front_page_section_fields(): array {
 					),
 				)
 			),
+			field( 'facilities', 'note_title', 'text', __( 'Strip under the photos: title', 'seps' ), array( 'instructions' => __( 'Optional, e.g. "School Clinic". Shown with a plus icon.', 'seps' ) ) ),
+			field( 'facilities', 'note_text', 'textarea', __( 'Strip under the photos: text', 'seps' ), $text_args ),
 		),
 
 		'highlights'   => array(
@@ -224,6 +245,26 @@ function front_page_section_fields(): array {
 					'filters'       => array( 'search' ),
 					'return_format' => 'id',
 					'instructions'  => __( 'Pick and order testimonials. Leave empty to show the latest six.', 'seps' ),
+				)
+			),
+		),
+
+		'alumni'       => array(
+			field( 'alumni', 'heading', 'text', __( 'Heading', 'seps' ) ),
+			field( 'alumni', 'text', 'textarea', __( 'Text', 'seps' ), $text_args ),
+			link_field( 'alumni', 'button', __( 'Button', 'seps' ) ),
+			field(
+				'alumni',
+				'cards',
+				'repeater',
+				__( 'Cards', 'seps' ),
+				array(
+					'layout'       => 'table',
+					'button_label' => __( 'Add card', 'seps' ),
+					'sub_fields'   => array(
+						field( 'alumni_cards', 'title', 'text', __( 'Title', 'seps' ) ),
+						field( 'alumni_cards', 'text', 'textarea', __( 'Text', 'seps' ), $text_args ),
+					),
 				)
 			),
 		),

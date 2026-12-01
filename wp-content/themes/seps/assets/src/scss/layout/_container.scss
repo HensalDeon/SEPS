@@ -102,4 +102,93 @@
 	&__title {
 		margin-bottom: 2rem;
 	}
+
+	&__note {
+		margin-bottom: 2rem;
+		font-size: 0.9375rem;
+	}
+
+	// With "On this page" (Privacy Policy, Terms): list left, text right.
+	&__inner {
+		display: grid;
+		gap: 2.5rem;
+
+		@include mq(lg) {
+			grid-template-columns: minmax(16rem, 360fr) minmax(0, 1180fr);
+			gap: clamp(2.5rem, 4.17vw, 5rem); // → 80
+			align-items: start;
+		}
+	}
+
+	&__toc {
+		display: flex;
+		flex-direction: column;
+		gap: 0.875rem;
+		padding: 1.75rem;
+		border-radius: var(--radius-lg);
+		background: var(--color-lilac-tint);
+
+		@include mq(lg) {
+			position: sticky;
+			top: 1.5rem;
+		}
+
+		ol {
+			@include bare-list;
+
+			display: flex;
+			flex-direction: column;
+			gap: 0.625rem;
+			font-size: 0.9375rem;
+		}
+
+		a:hover {
+			color: var(--color-brand);
+			text-decoration: underline;
+			text-underline-offset: 0.2em;
+		}
+	}
+
+	&__toc-title {
+		color: var(--color-brand);
+		font-size: var(--fs-md);
+		font-weight: var(--fw-semibold);
+	}
+
+	&--toc .entry__content {
+		max-width: none;
+		font-size: var(--fs-md);
+		font-weight: var(--fw-light);
+		line-height: 1.5;
+
+		h2 {
+			color: var(--color-brand);
+			font-weight: var(--fw-semibold);
+			line-height: 1.5;
+			scroll-margin-top: 1.5rem;
+		}
+	}
+
+	&__box {
+		display: flex;
+		flex-direction: column;
+		gap: 0.5rem;
+		margin-top: 2.5rem;
+		padding: 1.75rem;
+		border-radius: var(--radius-lg);
+		background: var(--color-lilac-tint);
+		font-size: 1.0625rem;
+		font-weight: var(--fw-light);
+
+		a {
+			color: var(--color-brand);
+			font-weight: var(--fw-medium);
+		}
+	}
+
+	&__box-title {
+		color: var(--color-brand);
+		font-size: var(--fs-lg);
+		font-weight: var(--fw-semibold);
+	}
 }

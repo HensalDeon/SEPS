@@ -1,0 +1,36 @@
+@use "../abstracts/mixins" as *;
+
+// Download tile: document icon, title, download arrow (CBSE disclosure,
+// Parent documents, All School Policies). White by default; lilac on white
+// sections (see card-list).
+.doc-tile {
+	display: flex;
+	align-items: center;
+	gap: 1rem;
+	height: 100%;
+	min-height: 4rem; // 64
+	padding: 1.25rem 1.5rem;
+	border-radius: var(--radius);
+	background: var(--color-white);
+	color: var(--color-brand);
+	font-weight: var(--fw-medium);
+	line-height: 1.25;
+	transition: background-color var(--duration);
+
+	&__icon {
+		flex-shrink: 0;
+	}
+
+	&__title {
+		flex: 1;
+	}
+
+	&:hover &__title {
+		text-decoration: underline;
+		text-underline-offset: 0.2em;
+	}
+
+	&--lilac {
+		background: var(--color-lilac);
+	}
+}

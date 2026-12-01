@@ -130,3 +130,65 @@
 		text-underline-offset: 0.15em;
 	}
 }
+
+// Category chip (news, reports). The accent variant sits on navy heroes.
+.chip {
+	display: inline-flex;
+	align-items: center;
+	padding: 0.25rem 0.75rem;
+	border-radius: var(--radius-pill);
+	background: var(--color-accent-tint);
+	color: var(--color-accent-text);
+	font-size: 0.8125rem; // 13
+	font-weight: var(--fw-medium);
+	line-height: 1.5;
+	white-space: nowrap;
+
+	&--accent {
+		padding: 0.375rem 0.875rem;
+		background: var(--color-accent);
+		color: var(--color-navy);
+		font-size: var(--fs-sm);
+	}
+
+	&--white {
+		padding: 0.5rem 1rem;
+		background: var(--color-white);
+		color: var(--color-brand);
+		font-size: var(--fs-sm);
+	}
+}
+
+a.chip:hover {
+	text-decoration: underline;
+	text-underline-offset: 0.2em;
+}
+
+// Filter / tab pills (All News categories, gallery years, report topics).
+.filter-tabs {
+	@include bare-list;
+
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.75rem;
+
+	&__tab {
+		display: inline-flex;
+		align-items: center;
+		min-height: 3rem; // 48
+		padding: 0.75rem 1.5rem;
+		border-radius: var(--radius-pill);
+		background: var(--color-lilac);
+		color: var(--color-brand);
+		font-weight: var(--fw-medium);
+		line-height: 1.5;
+		transition: background-color var(--duration), color var(--duration);
+
+		&:hover,
+		&[aria-current="page"],
+		&[aria-pressed="true"] {
+			background: var(--color-brand);
+			color: var(--color-white);
+		}
+	}
+}

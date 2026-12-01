@@ -21,7 +21,8 @@ wider than the 1920px design.
 ## Other conventions
 
 - **Field groups:** SCF field groups are registered in code (`inc/scf/`), with stable keys `field_seps_{prefix}_{name}`. One Group field per section, passed to `template-parts/sections/*.php` as `$args`.
-- **One page per sitemap entry, no sub-pages, no header dropdowns.** Sitemap sub-items (e.g. About → Leadership) are sections on the parent page. The primary menu is rendered single-level.
+- **Header dropdowns (design v2, Dec 2026).** The primary menu is three levels: page → column heading (URL "#", ignored) → link (menu item Description = grey line). Each top-level item can have a photo card (SCF fields on menu items, `inc/scf/fields-menu.php`). Rendered by `seps_primary_nav()` in `inc/navigation.php`; behaviour in `navigation.js`.
+- **Pages.** Most sitemap sub-items (e.g. About → Leadership) are sections on the parent page, linked from the dropdowns by Section ID. Exceptions: News & Events has four child pages (All News = posts page, Love for the UAE, Activity Reports, Photo Gallery), and the forms' thank-you pages. Child pages show a breadcrumb in the Page Hero automatically.
 - **Inner pages use the section builder** (`inc/scf/fields-page-sections.php`, flexible content `page_sections`, keys `field_seps_ps_{layout}_{name}`). For each new page design, reuse existing section types first; add new layouts only for genuinely new sections (see README "Building inner pages"). Use `wp_unique_id()` for heading IDs.
 - **Seeder:** each page gets its own `wp seps seed` step. Users run `--only=<steps>` on existing sites, because re-seeding overwrites edits.
 - **Content model:** post types and taxonomies go in the `seps-core` plugin, not the theme.

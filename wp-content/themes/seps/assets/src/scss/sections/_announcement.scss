@@ -1,0 +1,63 @@
+@use "../abstracts/mixins" as *;
+
+// Yellow announcement bar under the header (front page).
+.announcement {
+	--focus-color: var(--color-navy);
+
+	position: relative;
+	padding: 0.875rem calc(var(--edge) + 2.5rem) 0.875rem var(--edge);
+	background: var(--color-accent);
+	color: var(--color-navy);
+	font-weight: var(--fw-medium);
+	line-height: 1.3;
+
+	@include mq(md) {
+		padding-inline-start: calc(var(--edge) + 2.5rem);
+	}
+
+	&[hidden] {
+		display: none;
+	}
+
+	&__inner {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		gap: 1rem;
+		min-height: 1.75rem;
+	}
+
+	&__icon {
+		flex-shrink: 0;
+	}
+
+	&__link {
+		margin-inline-start: 0.5rem;
+		font-weight: var(--fw-semibold);
+		text-decoration: underline;
+		text-underline-position: from-font;
+
+		&:hover {
+			text-decoration-thickness: 2px;
+		}
+	}
+
+	&__close {
+		position: absolute;
+		top: 50%;
+		right: calc(var(--edge) - 0.75rem);
+		display: grid;
+		place-items: center;
+		width: 2.5rem;
+		height: 2.5rem;
+		transform: translateY(-50%);
+
+		&[hidden] {
+			display: none;
+		}
+
+		&:hover {
+			opacity: 0.7;
+		}
+	}
+}

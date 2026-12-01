@@ -131,6 +131,12 @@ function register_site_settings_fields(): void {
 					__( 'Copyright line', 'seps' ),
 					array( 'instructions' => __( 'Use {year} for the current year.', 'seps' ) )
 				),
+
+				// News articles.
+				tab( $p, __( 'News articles', 'seps' ) ),
+				field( $p, 'article_cta_title', 'text', __( 'Sidebar box: title', 'seps' ), array( 'instructions' => __( 'Navy box beside every news article, e.g. "Admissions Open 2027–28". Leave empty to hide it.', 'seps' ) ) ),
+				field( $p, 'article_cta_text', 'textarea', __( 'Sidebar box: text', 'seps' ), array( 'rows' => 2, 'new_lines' => '' ) ),
+				link_field( $p, 'article_cta_button', __( 'Sidebar box: button', 'seps' ) ),
 			),
 		)
 	);

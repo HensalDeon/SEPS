@@ -10,6 +10,8 @@
  * @var array $args {
  *     @type string $heading_tag Title element: 'h3' (default) or 'h2'.
  *     @type string $sizes       Image sizes attribute.
+ *     @type string $style       'plain' (default) or 'boxed' (bordered card
+ *                               with category chip and date: All News).
  * }
  */
 
@@ -17,8 +19,10 @@ defined( 'ABSPATH' ) || exit;
 
 $seps_tag   = 'h2' === ( $args['heading_tag'] ?? 'h3' ) ? 'h2' : 'h3';
 $seps_title = get_the_title();
+$seps_boxed = 'boxed' === ( $args['style'] ?? 'plain' );
+$seps_cat   = $seps_boxed ? seps_primary_category( get_the_ID() ) : null;
 ?>
-<article <?php post_class( 'post-card' ); ?>>
+<article <?php post_class( $seps_boxed ? 'post-card post-card--boxed' : 'post-card' ); ?>>
 	<?php if ( has_post_thumbnail() ) : ?>
 		<a class="post-card__media" href="<?php the_permalink(); ?>" tabindex="-1" aria-hidden="true">
 			<?php
@@ -35,6 +39,15 @@ $seps_title = get_the_title();
 	<?php endif; ?>
 
 	<div class="post-card__body">
+		<?php if ( $seps_boxed ) : ?>
+			<p class="post-meta">
+				<?php if ( $seps_cat ) : ?>
+					<span class="chip"><?php echo esc_html( $seps_cat->name ); ?></span>
+				<?php endif; ?>
+				<time datetime="<?php echo esc_attr( get_the_date( 'c' ) ); ?>"><?php echo esc_html( get_the_date( 'j M Y' ) ); ?></time>
+			</p>
+		<?php endif; ?>
+
 		<<?php echo esc_html( $seps_tag ); ?> class="post-card__title">
 			<a href="<?php the_permalink(); ?>"><?php echo esc_html( $seps_title ); ?></a>
 		</<?php echo esc_html( $seps_tag ); ?>>

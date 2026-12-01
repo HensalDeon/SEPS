@@ -13,6 +13,8 @@
 @use "components/button";
 @use "components/common";
 @use "components/carousel";
+@use "components/document-tile";
+@use "sections/announcement";
 @use "sections/hero";
 @use "sections/about";
 @use "sections/programs";
@@ -41,3 +43,7 @@
 @use "sections/map";
 @use "sections/stacked-cards";
 @use "sections/accordion-panel";
+@use "sections/alumni";
+@use "sections/gallery";
+@use "sections/news-article";
+@use "sections/confirmation";

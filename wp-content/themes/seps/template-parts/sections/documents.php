@@ -2,14 +2,19 @@
 /**
  * Section: Documents (e.g. "CBSE Mandatory Public Disclosure").
  *
- * A navy panel of preview cards; each card opens its document (PDF) in a new
- * tab. Up to three cards show as a row; more become a carousel with arrows
- * and dots (the carousel script hides them while every card fits).
+ * Download tiles (default), on a navy panel or directly on the lilac
+ * background, or a navy panel of preview cards where up to three show as a
+ * row and more become a carousel. Every item opens its document (PDF) in a
+ * new tab.
  *
  * @package SEPS
  *
  * @var array $args {
  *     @type string $heading Heading.
+ *     @type string $style    'tiles' (default) or 'cards'.
+ *     @type string $columns  Tiles per row: '2' | '3' | '4'.
+ *     @type bool   $panel    Tiles on a navy panel.
+ *     @type bool   $attached No space above, smaller heading (continues the previous section).
  *     @type string $intro   Intro text.
  *     @type array  $items   Repeater: title, image (preview photo), file (document URL).
  * }
@@ -39,8 +44,16 @@ if ( ! $seps_items ) {
 $seps_heading = trim( (string) ( $args['heading'] ?? '' ) );
 $seps_intro   = trim( (string) ( $args['intro'] ?? '' ) );
 $seps_id      = wp_unique_id( 'seps-documents-' );
+$seps_tiles   = 'cards' !== ( $args['style'] ?? 'tiles' );
+$seps_panel   = ! $seps_tiles || ! isset( $args['panel'] ) || ! empty( $args['panel'] );
+$seps_columns = in_array( (string) ( $args['columns'] ?? '3' ), array( '2', '3', '4' ), true ) ? (string) $args['columns'] : '3';
+$seps_classes = array( 'documents' );
+
+if ( ! empty( $args['attached'] ) ) {
+	$seps_classes[] = 'documents--attached';
+}
 ?>
-<section class="documents"<?php echo $seps_heading ? ' aria-labelledby="' . esc_attr( $seps_id ) . '"' : ''; ?>>
+<section class="<?php echo esc_attr( implode( ' ', $seps_classes ) ); ?>"<?php echo $seps_heading ? ' aria-labelledby="' . esc_attr( $seps_id ) . '"' : ''; ?>>
 	<div class="container">
 		<?php if ( $seps_heading || $seps_intro ) : ?>
 			<header class="documents__header">
@@ -53,6 +66,15 @@ $seps_id      = wp_unique_id( 'seps-documents-' );
 			</header>
 		<?php endif; ?>
 
+		<?php if ( $seps_tiles ) : ?>
+			<?php echo $seps_panel ? '<div class="documents__panel">' : ''; ?>
+			<ul class="documents__tiles documents__tiles--cols-<?php echo esc_attr( $seps_columns ); ?>" role="list">
+				<?php foreach ( $seps_items as $seps_item ) : ?>
+					<li><?php get_template_part( 'template-parts/components/document-tile', null, $seps_item ); ?></li>
+				<?php endforeach; ?>
+			</ul>
+			<?php echo $seps_panel ? '</div>' : ''; ?>
+		<?php else : ?>
 		<div class="documents__panel">
 			<div class="carousel carousel--cards carousel--max-3" data-carousel>
 				<div class="carousel__stage">
@@ -113,5 +135,6 @@ $seps_id      = wp_unique_id( 'seps-documents-' );
 				></div>
 			</div>
 		</div>
+		<?php endif; ?>
 	</div>
 </section>

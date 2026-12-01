@@ -56,6 +56,12 @@
 		font-weight: var(--fw-light);
 	}
 
+	&__buttons {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 1rem;
+	}
+
 	&__body {
 		display: grid;
 		gap: 1.5rem;
@@ -122,6 +128,55 @@
 
 		@include mq(md) {
 			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+	}
+
+	// 3 or 4 equal cards per row, e.g. "Our School Profile", "About Our
+	// Principal" (About): larger corners and a plain bulleted list.
+	&--cols-3,
+	&--cols-4 {
+		.info-cards__header {
+			max-width: none;
+			margin-bottom: 2.5rem;
+		}
+
+		.info-box {
+			gap: 1rem;
+			padding: 2rem;
+			border-radius: 20px;
+		}
+
+		.info-box--full {
+			grid-column: auto;
+		}
+
+		.info-box__text {
+			line-height: var(--lh-body);
+
+			ul {
+				padding-left: 0;
+				list-style: none;
+			}
+
+			li {
+				margin: 0;
+
+				&::before {
+					content: "• ";
+				}
+			}
+		}
+	}
+
+	&--cols-3 .info-cards__grid {
+		@include mq(xl) {
+			grid-template-columns: repeat(3, minmax(0, 1fr));
+		}
+	}
+
+	&--cols-4 .info-cards__grid {
+		@include mq(xl) {
+			grid-template-columns: repeat(4, minmax(0, 1fr));
 		}
 	}
 }

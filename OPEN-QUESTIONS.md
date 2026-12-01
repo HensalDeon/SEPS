@@ -11,7 +11,7 @@ place so the site works meanwhile; answer inline and we'll update the build.
 | 4 | **Testimonials:** Can we get real parent testimonials (quote, name, "Parent of …")? The Figma shows two; the carousel design implies at least four. | Testimonials 3–4 are sample copy | _Pending_ |
 | 5 | **FAQ answers:** Can we get the answers to questions 2–5? The Figma only shows the first. | Generic answers pointing to the relevant pages | Answered (27 Nov): answers supplied by the team |
 | 6 | **Subscribe Now:** Should this connect to a newsletter service (e.g. Mailchimp, Brevo), or link to a page? | Links to the Contact page | Answered by TL (26 Nov): a Contact Form 7 form in the footer (email + Subscribe Now), emailed to the school and kept in Flamingo |
-| 7 | ~~**Header dropdowns**~~ | Resolved: no dropdowns. Every menu item is a single page. | Resolved 2026-11-23 |
+| 7 | ~~**Header dropdowns**~~ | Superseded by design v2: every main menu item has a dropdown (Dec 2026). | Resolved 2026-11-23, changed 2026-12-01 |
 
 ## About page
 
@@ -140,4 +140,26 @@ Every button and card that had a `#` placeholder now links to the matching docum
 | 62 | **Transport fee:** The only transport fee document on the current website is for 2023–2024. Is there a 2026–27 version? | The 2023–24 PDF | _Pending_ |
 | 63 | **Older achievements:** The current website also has School Achievements for 2020–21, 2021–22 and 2022–23. Should they be added as cards (the design shows three years)? | The three years in the design | _Pending_ |
 | 64 | **Media Gallery:** The current website has no photo gallery, only *Media Coverage* Word documents for 2022–23 to 2024–25 (they download instead of opening). Do you have photo albums, or PDF versions of these files? | The Word documents | _Pending_ |
+
+## Design v2 update (1 December 2026)
+
+Items raised while building the updated Figma (dropdowns, Content Audit additions, new News & Events pages).
+
+| # | Question | Current placeholder | Answer |
+|---|---|---|---|
+| 65 | **Admission Timelines 2027–28 PDF:** the link on seps-auh.com (…/2026/10/REGISTRATION-AND-ADMISSION-TIMELINES-2027-1.pdf) returns 404. Can we get the file? | The Registrations button and the Home announcement link to that (broken) address; upload the PDF in Pages → Admissions → Registrations | _Pending_ |
+| 66 | **Mandatory Disclosure:** the design lists 18 documents and drops the full "Mandatory Public Disclosure" PDF. OK that the top bar link now opens that PDF directly? | Top bar → the full PDF; Academics → the 18 tiles | _Pending_ |
+| 67 | **Clinic licence year:** the design says 2025–26, the school's file is named 2026–27. | "Clinic Licence 2025–26" | _Pending_ |
+| 68 | **Arts at SEPS:** what should each card's *View* open? There is no arts gallery on the current site. Real photos are also needed. | No buttons; placeholder photos | _Pending_ |
+| 69 | **Media Coverage 2025–26:** no document exists yet. | Card without a button | _Pending_ |
+| 70 | **Media Gallery cards** (Student Life, News & Events) now open the Photo Gallery for that school year (they used to open the media coverage Word files, which now have their own section). OK? | Photo Gallery by year | _Pending_ |
+| 71 | **Photo albums:** the design's albums use placeholder photos. Can we get real albums (photos, date, year)? | 11 demo albums, 11 photos each | _Pending_ |
+| 72 | **Registration form:** the design removes *Previous School Country* and *Previous School Grade*. Confirm they are no longer needed. | Removed, as in the design | _Pending_ |
+| 73 | **Registration copy to parents:** the thank-you page says "We have sent a copy to your email". The form now emails a copy to the father's and mother's addresses (Mail (2)). OK, and should it also go to the guardian? | Father + mother | _Pending_ |
+| 74 | **Guardian as main member:** should the father's and mother's details stay required? | Still required (as in the design) | _Pending_ |
+| 75 | **Office / Home Telephone placeholder:** the design says "Enter mobile number". | "Enter telephone number" | _Pending_ |
+| 76 | **Examination Rules points** (About → Core Values): the design shows the item closed. The points are condensed from the current site; please confirm. | 5 points from seps-auh.com | _Pending_ |
+| 77 | **Paraphrased text:** please check the School Profile, Alumni, Clinic and Vice Principal profile text (the design's own notes ask for a client check). | Design text | _Pending_ |
+| 78 | **Privacy Policy / Terms:** the design shows a short 6-clause text (it mentions analytics cookies, which the site doesn't use). We kept the fuller draft with the design's layout. OK? | Fuller draft, design layout | _Pending_ |
+| 79 | **"Register Now ↗"** in the dropdowns: the design marks it as external. Should it go to the ETH registration portal (see #57) instead of the site's own form? | The site's Register Now page | _Pending_ |
 

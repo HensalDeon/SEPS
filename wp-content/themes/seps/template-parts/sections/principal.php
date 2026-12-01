@@ -1,6 +1,7 @@
 <?php
 /**
- * Section: Message from the Principal.
+ * Section: Message from the Principal (navy) or Vice Principal (light,
+ * mirrored; see vice-principal.php).
  *
  * @package SEPS
  *
@@ -10,6 +11,8 @@
  *     @type int    $image   Attachment ID.
  *     @type string $name    Name.
  *     @type string $role    Designation.
+ *     @type array  $button  SCF link.
+ *     @type string $variant 'navy' (default) or 'light'.
  * }
  */
 
@@ -24,6 +27,8 @@ if ( '' === $seps_message ) {
 $seps_heading = trim( (string) ( $args['heading'] ?? '' ) );
 $seps_name    = trim( (string) ( $args['name'] ?? '' ) );
 $seps_role    = trim( (string) ( $args['role'] ?? '' ) );
+$seps_light   = 'light' === ( $args['variant'] ?? '' );
+$seps_id      = wp_unique_id( 'seps-principal-' );
 $seps_image   = seps_image(
 	$args['image'] ?? 0,
 	'large',
@@ -33,8 +38,8 @@ $seps_image   = seps_image(
 	)
 );
 ?>
-<section class="principal"<?php echo $seps_heading ? ' aria-labelledby="principal-title"' : ''; ?>>
-	<?php echo seps_decor( 'flower-yellow', 'principal__decor' ); ?>
+<section class="principal<?php echo $seps_light ? ' principal--light' : ''; ?>"<?php echo $seps_heading ? ' aria-labelledby="' . esc_attr( $seps_id ) . '"' : ''; ?>>
+	<?php echo seps_decor( $seps_light ? 'flower-brand' : 'flower-yellow', 'principal__decor' ); ?>
 
 	<div class="container principal__inner">
 		<?php if ( $seps_image ) : ?>
@@ -43,7 +48,7 @@ $seps_image   = seps_image(
 
 		<div class="principal__content">
 			<?php if ( $seps_heading ) : ?>
-				<h2 id="principal-title" class="section-title section-title--light"><?php echo esc_html( $seps_heading ); ?></h2>
+				<h2 id="<?php echo esc_attr( $seps_id ); ?>" class="section-title<?php echo $seps_light ? '' : ' section-title--light'; ?>"><?php echo esc_html( $seps_heading ); ?></h2>
 			<?php endif; ?>
 
 			<figure class="principal__quote">
@@ -59,6 +64,8 @@ $seps_image   = seps_image(
 					</figcaption>
 				<?php endif; ?>
 			</figure>
+
+			<?php echo seps_button( $args['button'] ?? null, $seps_light ? 'primary' : 'accent', 'principal__button', $seps_name ); ?>
 		</div>
 	</div>
 </section>

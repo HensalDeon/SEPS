@@ -10,6 +10,8 @@
  *     @type string $intro   Intro text.
  *     @type array  $button  SCF link.
  *     @type array  $items   Repeater: image, title, tags (one per line).
+ *     @type string $note_title Optional strip under the grid (e.g. School Clinic).
+ *     @type string $note_text  Strip text.
  * }
  */
 
@@ -69,4 +71,24 @@ $seps_id      = wp_unique_id( 'seps-facilities-' );
 			</li>
 		<?php endforeach; ?>
 	</ul>
+
+	<?php
+	$seps_note_title = trim( (string) ( $args['note_title'] ?? '' ) );
+	$seps_note_text  = trim( (string) ( $args['note_text'] ?? '' ) );
+	?>
+	<?php if ( $seps_note_title || $seps_note_text ) : ?>
+		<div class="container container--wide">
+			<div class="facilities__note">
+				<?php echo seps_icon( 'plus-circle', 40, 'facilities__note-icon' ); ?>
+				<div class="facilities__note-body">
+					<?php if ( $seps_note_title ) : ?>
+						<h3 class="facilities__note-title"><?php echo esc_html( $seps_note_title ); ?></h3>
+					<?php endif; ?>
+					<?php if ( $seps_note_text ) : ?>
+						<p class="facilities__note-text"><?php echo esc_html( $seps_note_text ); ?></p>
+					<?php endif; ?>
+				</div>
+			</div>
+		</div>
+	<?php endif; ?>
 </section>
