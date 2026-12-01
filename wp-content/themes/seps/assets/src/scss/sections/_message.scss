@@ -92,6 +92,7 @@
 
 			.message__content {
 				order: 1;
+				padding-top: 4rem; // Starts below the flower when the text is the tallest column.
 			}
 		}
 	}

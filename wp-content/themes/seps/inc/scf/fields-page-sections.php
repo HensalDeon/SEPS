@@ -52,6 +52,7 @@ function page_section_templates(): array {
 		'photo_grid'      => 'photo-grid',
 		'albums'          => 'albums',
 		'confirmation'    => 'confirmation',
+		'profile'         => 'profile',
 	);
 }
 
@@ -1483,6 +1484,55 @@ function page_section_layouts(): array {
 				),
 				link_field( 'ps_confirmation', 'button', __( 'Button (blue)', 'seps' ) ),
 				link_field( 'ps_confirmation', 'button_2', __( 'Second button (lilac)', 'seps' ) ),
+			)
+		),
+
+		'layout_seps_ps_profile'    => $layout(
+			'profile',
+			__( 'Profile (photo + long message)', 'seps' ),
+			array(
+				$background( 'ps_profile', array(
+						'white' => __( 'White', 'seps' ),
+						'lilac' => __( 'Lilac', 'seps' ),
+					), 'white' ),
+				field(
+					'ps_profile',
+					'image_position',
+					'button_group',
+					__( 'Photo position', 'seps' ),
+					array(
+						'choices'       => array(
+							'left'  => __( 'Left', 'seps' ),
+							'right' => __( 'Right', 'seps' ),
+						),
+						'default_value' => 'left',
+					)
+				),
+				field( 'ps_profile', 'kicker', 'text', __( 'Small line above the heading', 'seps' ), array( 'placeholder' => 'Warm Greetings from Sunrise English Private School' ) ),
+				field( 'ps_profile', 'heading', 'text', __( 'Heading', 'seps' ) ),
+				image_field( 'ps_profile', 'image', __( 'Photo', 'seps' ), array( 'instructions' => __( 'Shown tall (portrait crop); stays in view while the message scrolls.', 'seps' ) ) ),
+				field( 'ps_profile', 'name', 'text', __( 'Name (under the photo)', 'seps' ) ),
+				field( 'ps_profile', 'role', 'textarea', __( 'Designation (under the photo)', 'seps' ), array( 'rows' => 2, 'new_lines' => '' ) ),
+				$rich( 'ps_profile', 'intro', __( 'Message: opening (always shown)', 'seps' ) ),
+				$rich( 'ps_profile', 'more', __( 'Message: the rest (behind a "Read more" button)', 'seps' ), array( 'instructions' => __( 'Optional. Keeps a long message short on the page.', 'seps' ) ) ),
+				field( 'ps_profile', 'more_label', 'text', __( '"Read more" button text', 'seps' ), array( 'placeholder' => 'Read the full message' ) ),
+				field( 'ps_profile', 'details_title', 'text', __( 'Expandable details: heading (optional)', 'seps' ), array( 'placeholder' => 'Professional Profile' ) ),
+				field(
+					'ps_profile',
+					'details',
+					'repeater',
+					__( 'Expandable details', 'seps' ),
+					array(
+						'layout'       => 'block',
+						'button_label' => __( 'Add item', 'seps' ),
+						'collapsed'    => 'field_seps_ps_profile_item_title',
+						'instructions' => __( 'E.g. Experience, Accomplishments. Each opens on click.', 'seps' ),
+						'sub_fields'   => array(
+							field( 'ps_profile_item', 'title', 'text', __( 'Title', 'seps' ), array( 'required' => 1 ) ),
+							$rich( 'ps_profile_item', 'content', __( 'Content', 'seps' ) ),
+						),
+					)
+				),
 			)
 		),
 
