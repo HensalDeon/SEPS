@@ -147,7 +147,7 @@ Items raised while building the updated Figma (dropdowns, Content Audit addition
 
 | # | Question | Current placeholder | Answer |
 |---|---|---|---|
-| 65 | **Admission Timelines 2027–28 PDF:** the link on seps-auh.com (…/2026/10/REGISTRATION-AND-ADMISSION-TIMELINES-2027-1.pdf) returns 404. Can we get the file? | The Registrations button and the Home announcement link to that (broken) address; upload the PDF in Pages → Admissions → Registrations | _Pending_ |
+| 65 | **Admission Timelines 2027–28 PDF:** the old link on seps-auh.com (…/2026/10/REGISTRATION-AND-ADMISSION-TIMELINES-2027-1.pdf) returns 404. | – | Answered (1 Dec): the file is at …/2026/11/REGISTRATION-AND-ADMISSION-TIMELINES-2027-1-1.pdf (seeded) |
 | 66 | **Mandatory Disclosure:** the design lists 18 documents and drops the full "Mandatory Public Disclosure" PDF. OK that the top bar link now opens that PDF directly? | Top bar → the full PDF; Academics → the 18 tiles | _Pending_ |
 | 67 | **Clinic licence year:** the design says 2025–26, the school's file is named 2026–27. | "Clinic Licence 2025–26" | _Pending_ |
 | 68 | **Arts at SEPS:** what should each card's *View* open? There is no arts gallery on the current site. Real photos are also needed. | No buttons; placeholder photos | _Pending_ |

@@ -1901,8 +1901,7 @@ final class Seed_Command {
 				'content'       => '<p>Stay informed about the registration and admission timelines for the 2027–2028 academic year, including registration dates, interviews, document submission, entrance tests and fee payment.</p>',
 				'buttons'       => array(
 					array(
-						// The school's own link to this PDF is broken (404, 1 Dec 2026): upload it here when available.
-						'link'  => $this->school_link( 'Download Admission Timelines 2027–28', '2026/10/REGISTRATION-AND-ADMISSION-TIMELINES-2027-1.pdf', 'registration-admission-timelines-2027-28.pdf', 'Registration and Admission Timelines 2027–2028' ),
+						'link'  => $this->school_link( 'Download Admission Timelines 2027–28', '2026/11/REGISTRATION-AND-ADMISSION-TIMELINES-2027-1-1.pdf', 'registration-admission-timelines-2027-28.pdf', 'Registration and Admission Timelines 2027–2028' ),
 						'style' => 'accent',
 					),
 					array(
