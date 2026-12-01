@@ -155,8 +155,9 @@
 		font-weight: var(--fw-semibold);
 	}
 
-	&--toc .entry__content {
-		max-width: none;
+	// Reading type as in the design (Privacy Policy, full message pages).
+	.entry__content {
+		max-width: 56rem;
 		font-size: var(--fs-md);
 		font-weight: var(--fw-light);
 		line-height: 1.5;
@@ -167,6 +168,10 @@
 			line-height: 1.5;
 			scroll-margin-top: 1.5rem;
 		}
+	}
+
+	&--toc .entry__content {
+		max-width: none;
 	}
 
 	&__box {

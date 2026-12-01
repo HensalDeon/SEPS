@@ -12,7 +12,8 @@
  *     @type string $name    Name.
  *     @type string $role    Designation.
  *     @type array  $button  SCF link.
- *     @type string $variant 'navy' (default) or 'light'.
+ *     @type string $variant 'navy' (default) or 'light' (front page).
+ *     @type string $style   'navy' or 'light' (page section; the page sets variant).
  * }
  */
 
@@ -27,7 +28,7 @@ if ( '' === $seps_message ) {
 $seps_heading = trim( (string) ( $args['heading'] ?? '' ) );
 $seps_name    = trim( (string) ( $args['name'] ?? '' ) );
 $seps_role    = trim( (string) ( $args['role'] ?? '' ) );
-$seps_light   = 'light' === ( $args['variant'] ?? '' );
+$seps_light   = 'light' === ( $args['variant'] ?? '' ) || 'light' === ( $args['style'] ?? '' );
 $seps_id      = wp_unique_id( 'seps-principal-' );
 $seps_image   = seps_image(
 	$args['image'] ?? 0,

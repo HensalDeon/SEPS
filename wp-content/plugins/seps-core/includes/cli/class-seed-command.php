@@ -118,6 +118,7 @@ final class Seed_Command {
 		'home'         => 'Home page sections',
 		'staff'        => 'Staff',
 		'about'        => 'About page',
+		'leader-pages' => 'Principal’s and Vice Principal’s message pages',
 		'academics'    => 'Academics page',
 		'admissions'   => 'Admissions page',
 		'student-life' => 'Student Life page',
@@ -203,6 +204,7 @@ final class Seed_Command {
 			'home'         => fn() => $this->seed_front_page(),
 			'staff'        => fn() => $this->seed_staff(),
 			'about'        => fn() => $this->seed_about(),
+			'leader-pages' => fn() => $this->seed_leader_pages(),
 			'academics'    => fn() => $this->seed_academics(),
 			'admissions'   => fn() => $this->seed_admissions(),
 			'student-life' => fn() => $this->seed_student_life(),
@@ -274,6 +276,9 @@ final class Seed_Command {
 			'love-for-uae'   => array( 'Love for the UAE', 'news-events' ),
 			'reports'        => array( 'Activity Reports', 'news-events' ),
 			'photo-gallery'  => array( 'Photo Gallery', 'news-events' ),
+			// Sub-pages of About: the full messages ("Read Full Profile").
+			'principals-message'      => array( 'Principal’s Message', 'about' ),
+			'vice-principals-message' => array( 'Vice Principal’s Message', 'about' ),
 			// Thank-you pages (not in menus; hidden from search engines).
 			'registration-submitted' => 'Registration Submitted',
 			'enquiry-sent'           => 'Enquiry Sent',
@@ -968,24 +973,8 @@ final class Seed_Command {
 				'stat_value' => '75%+',
 				'stat_text'  => '127 Grade 12 students and 167 Grade 10 students achieved aggregate scores of 75% or above in the 2024 CBSE Board Examinations.',
 			),
-			'principal'    => array(
-				'enabled' => 1,
-				'heading' => 'A Message from the Principal',
-				'message' => "At Sunrise English Private School, we believe every student has the potential to learn, grow and make a difference. Our role is to create an environment where young minds are encouraged to think independently, discover their strengths and grow with confidence.\n\nAs we prepare our students to meet the challenges of a changing world, we remain committed to academic excellence, strong values and the holistic development of every learner.",
-				'image'   => $this->image( 'principal.jpg', 'Dr. Thakur S. Mulchandani at his desk' ),
-				'name'    => 'Dr. Thakur S. Mulchandani',
-				'role'    => 'School Director & Principal, Sunrise English Private School',
-				'button'  => $this->section_link( 'about', 'about-principal', 'Read Full Profile' ),
-			),
-			'vice_principal' => array(
-				'enabled' => 1,
-				'heading' => 'A Message from the Vice Principal',
-				'message' => "Welcome to the Sunrise School community. As the Vice Principal, I am proud to be part of an institution that is committed to nurturing young minds in a supportive and inclusive learning environment. We believe that every child has unique potential, and our dedicated team of educators works tirelessly to ensure that students feel valued, inspired and empowered to achieve their best.\n\nTogether with our students, parents and staff, we strive to create a culture of respect, curiosity and lifelong learning. I warmly welcome you to explore our school and join us in this journey of growth and excellence.",
-				'image'   => $this->image( 'staff-vice-principal.jpg', 'Mr. Thomas Francis, Vice Principal' ),
-				'name'    => 'Mr. Thomas Francis, MA, M.Ed',
-				'role'    => 'Vice Principal, Sunrise English Private School',
-				'button'  => $this->section_link( 'about', 'vice-principal', 'Read Full Profile' ),
-			),
+			'principal'    => array_merge( array( 'enabled' => 1 ), $this->leaders()['principal'] ),
+			'vice_principal' => array_merge( array( 'enabled' => 1 ), $this->leaders()['vice_principal'] ),
 			'facilities'   => array(
 				'enabled' => 1,
 				'heading' => 'Spaces That Inspire Learning',
@@ -1038,6 +1027,111 @@ final class Seed_Command {
 		foreach ( $sections as $name => $value ) {
 			update_field( "field_seps_front_{$name}", $value, $front );
 		}
+	}
+
+	/**
+	 * The Principal and Vice Principal blocks, shared by Home and About. The
+	 * buttons open the full message pages.
+	 *
+	 * @return array<string,array<string,mixed>>
+	 */
+	private function leaders(): array {
+		return array(
+			'principal'      => array(
+				'heading' => 'A Message from the Principal',
+				'message' => "At Sunrise English Private School, we believe every student has the potential to learn, grow and make a difference. Our role is to create an environment where young minds are encouraged to think independently, discover their strengths and grow with confidence.\n\nAs we prepare our students to meet the challenges of a changing world, we remain committed to academic excellence, strong values and the holistic development of every learner.",
+				'image'   => $this->image( 'principal.jpg', 'Dr. Thakur S. Mulchandani at his desk' ),
+				'name'    => 'Dr. Thakur S. Mulchandani',
+				'role'    => 'School Director & Principal, Sunrise English Private School',
+				'button'  => $this->link( 'principals-message', 'Read Full Profile' ),
+			),
+			'vice_principal' => array(
+				'heading' => 'A Message from the Vice Principal',
+				'message' => "Welcome to the Sunrise School community. As the Vice Principal, I am proud to be part of an institution that is committed to nurturing young minds in a supportive and inclusive learning environment. We believe that every child has unique potential, and our dedicated team of educators works tirelessly to ensure that students feel valued, inspired and empowered to achieve their best.\n\nTogether with our students, parents and staff, we strive to create a culture of respect, curiosity and lifelong learning. I warmly welcome you to explore our school and join us in this journey of growth and excellence.",
+				'image'   => $this->image( 'staff-vice-principal.jpg', 'Mr. Thomas Francis, Vice Principal' ),
+				'name'    => 'Mr. Thomas Francis, MA, M.Ed',
+				'role'    => 'Vice Principal, Sunrise English Private School',
+				'button'  => $this->link( 'vice-principals-message', 'Read Full Profile' ),
+			),
+		);
+	}
+
+	/**
+	 * Full message pages (sub-pages of About), laid out like the Privacy
+	 * Policy: photo hero, then the text. Text from seps-auh.com/about-our-principal
+	 * and seps-auh.com/about-our-vice-principal.
+	 */
+	private function seed_leader_pages(): void {
+		$paras = static fn( array $items ): string => '<p>' . implode( '</p><p>', $items ) . '</p>';
+		$page  = fn( string $key, string $title, string $text, int $image, string $content ): bool => (bool) update_field(
+			'field_seps_page_sections',
+			array(
+				array(
+					'acf_fc_layout'  => 'page_hero',
+					'title'          => $title,
+					'text'           => $text,
+					'note'           => '',
+					'button'         => null,
+					'button_2'       => null,
+					'image'          => $image,
+					'image_focus'    => 'upper',
+					'layout'         => 'standard',
+					'decor'          => 'none',
+					'decor_position' => 'auto',
+				),
+				array(
+					'acf_fc_layout' => 'text',
+					'heading'       => '',
+					'note'          => '',
+					'toc'           => 0,
+					'content'       => $content,
+					'box_heading'   => '',
+					'box_text'      => '',
+				),
+			),
+			$this->pages[ $key ]
+		);
+
+		$page(
+			'principals-message',
+			'Principal’s Message',
+			'Dr. Thakur S. Mulchandani, School Director & Principal, Sunrise English Private School',
+			$this->image( 'principal.jpg', 'Dr. Thakur S. Mulchandani at his desk' ),
+			'<h2>Warm Greetings from Sunrise English Private School</h2>' . $paras(
+				array(
+					'To begin with, let me quote the words of Henry David Thoreau, who said “I learned this, at least, by my experiment; that if one advances confidently in the direction of his dreams, and endeavors to live the life which he has imagined, he will meet with a success unexpected in common hours.” In Sunrise School this is what we instill in the hearts and minds of children. We encourage each one of them to dream; weave and interlace beautiful patterns of dreams and aspiration that would undoubtedly meet with success.',
+					'Undeniably, dreams are closely associated with success and are like anchors that hold us on the path of success. When you dream something, especially your goal, you find yourself closer to your aim, and thus you strive for it even harder.',
+					'Apparently in this un-paralleled educational institution, we encourage our children to dream, aspire and strive to seek triumph. Thus we embark each one of them on the vehicle of education and steer them through a cheerful and pleasant journey of teaching and learning. All throughout the expedition, we guide and pastor them with tender care and affection until they disembark at their destination of accomplishment.',
+					'Nevertheless to mention, teaching and learning and churning out academic results are not only our dictum. In addition to encouraging our students to reach their academic potential, we also inculcate in them the virtues of sustainability, morality, and values. We continuously encourage students to develop the values and abilities they need to live meaningful lives as both individuals and members of the global community. To do this, we offer a supportive environment and help them hone their talents using a customized strategy combining the two educational schemas viz. scholastic and co-scholastic.',
+					'Our pedagogical realm offers a cherishing and reassuring environment that supports each student’s personal development. By flawlessly and impeccably integrating technology into the curriculum, we augment this by offering learners enough exposure to the 21st century competencies of communication, critical thinking, and problem-solving skill. Furthermore, the holistic curriculum at Sunrise English Private School incorporates service to society, life skills instruction, experiential learning, and value-based education. The extremely competent faculty makes a conscious effort to give every student the opportunity to excel and achieve their fullest potential. The instructional strategies used at SEPS are well-researched and specifically designed to accommodate the needs of our learners.',
+					'With the ultimate aim of scaling the ladder of excellence, we move hand in hand with our parents, whose constructive partnership and support is an inevitable ingredient that goes in accomplishing an all-round holistic education. We are very grateful to our parents for their sincere involvement and support in all the accomplishments of the school.',
+					'Indisputably it has to be mentioned, without a collaborative cooperation between the school and home, offering an all-inclusive education for our students would remain an unreachable chase after the wind; worthless and futile. For this reason, the entire community at Sunrise thanks each and every parent and our well-wishers for helping us steal the march over many other educational institutions and continue maintaining our mark of distinction. Consequently, this uniqueness makes us focused and enables us to stay tuned as one of the leading pioneers imparting knowledge and kindling the torch of wisdom in the hearts of the progeny.',
+					'Significantly I would like to delve deep into the need of respecting a child’s inborn trait of curiosity and inquiry. We can’t always know what’s behind a child’s question. But if we let a child know we respect the question, we’re letting that child know that we respect him and that would be a powerful way to inspire him and to make him feel that he is cared. This should be a cardinal virtue of each and every teacher and the basic tenet that makes him a quintessence to his students. At SEPS this proactive involvement is well maintained. Each crew of Sunrise School realize the fact that they leave behind them a trail of footprints in the sands of time; tracks that would obviously inspire and motivate their students. This no doubt would groom each and every student with a cutting edge to thrive in a world beckoning them with its infinite and unending opportunities.',
+					'Extracurricular activities are viewed as an important component of a well-rounded education because they give students the chance to apply their academic knowledge in a practical setting and serve as a means of reinforcing classroom lessons. Co-curricular activities are planned and carried out at Sunrise School in a way that enables the children to discover their hidden abilities, increase their self-confidence, channel their energy productively, and enable them to imbue positivity in their attitude and personality.',
+					'Celebration of various festivals, the commemoration of significant events and national holiday days in schools imprint religious tolerance, respect for those who practice other faiths, awareness of various political and social issues, and a deeper understanding of Indian culture and our illustrious past. In short, our pupils are instilled with a sense of cohesion, consensus and harmony. Our students will not only brighten their future but also contribute to a better world by having an enlightened mind, a kind heart, and a strong character.',
+					'Explicitly may I connect with the words of Henry David Thoreau, who said, “Confident dreaming and endeavoring is a vital constituent to achieve success.” As the Principal of this unmatched educational institution and a forerunner in the field of facilitating the posterity, I appeal each student to dream; ignite your dreams and set colors to them; weave plumes to your dreams and entwine them with your diligence and commitment. Dare to live the life you have dreamed for, go forward and make your dreams come true.',
+					'With these words let me take leave thanking you all once again and wishing each and every one the very best in all your ventures.',
+					'Thanks and Regards,<br><strong>Dr. Thakur S. Mulchandani</strong><br>School Director/Principal, Sunrise English Private School L.L.C O.P.C, Abu Dhabi, UAE<br>Founder President, UAE Sahodaya Schools Complex',
+				)
+			)
+		);
+
+		$page(
+			'vice-principals-message',
+			'Vice Principal’s Message',
+			'Mr. Thomas Francis, MA, M.Ed, Vice Principal, Sunrise English Private School',
+			$this->image( 'staff-vice-principal.jpg', 'Mr. Thomas Francis, Vice Principal' ),
+			'<h2>Warm Greetings from Sunrise English Private School</h2>' . $paras(
+				array(
+					'Thomas Francis is an accomplished educationist with over 17 years of experience in the field of education.',
+					'He began his career in Bangalore, where he worked across multiple curricula and gained extensive experience in academic and administrative practices. He later served as Academic Coordinator at Bhavans Public School, Doha, Qatar, for five years, contributing significantly to curriculum planning, assessment strategies, and school improvement initiatives.',
+					'In 2020, he joined Bhavans Al Saad Indian School, Al Ain, where he has been serving as Vice Principal for the past five years. In this role, he has been responsible for academic leadership, teacher development, student welfare, and fostering a culture of discipline and excellence across the school.',
+					'Thomas Francis is recognized for his dedication, professionalism, and passion for education, with a proven record of building effective school systems, promoting inclusive practices, and ensuring holistic student development.',
+					'He is supported by his spouse, Liza Thomas, Editor at TMG Magazines, Sharjah, and is blessed with two children—an elder son studying in Grade 9 and a 3 year old daughter.',
+					'<strong>Mr. Thomas Francis</strong>, MA, M.Ed<br>Vice Principal, Sunrise English Private School',
+				)
+			)
+		);
 	}
 
 	/**
@@ -1211,44 +1305,24 @@ final class Seed_Command {
 			'anchor'        => 'school-profile',
 		);
 
-		// The Principal's message and profile, from seps-auh.com/about-our-principal.
-		$paras    = static fn( array $items ): string => '<p>' . implode( '</p><p>', $items ) . '</p>';
-		$principal = array(
-			'acf_fc_layout'  => 'profile',
-			'background'     => 'white',
-			'image_position' => 'left',
-			'kicker'         => 'Warm Greetings from Sunrise English Private School',
-			'heading'        => 'About Our Principal',
-			'image'          => $this->image( 'staff-principal.jpg', 'Dr. Thakur S. Mulchandani' ),
-			'name'           => 'Dr. Thakur S. Mulchandani',
-			'role'           => "School Director & Principal\nFounder President, UAE Sahodaya Schools Complex",
-			'intro'          => $paras(
-				array(
-					'To begin with, let me quote the words of Henry David Thoreau, who said “I learned this, at least, by my experiment; that if one advances confidently in the direction of his dreams, and endeavors to live the life which he has imagined, he will meet with a success unexpected in common hours.” In Sunrise School this is what we instill in the hearts and minds of children. We encourage each one of them to dream; weave and interlace beautiful patterns of dreams and aspiration that would undoubtedly meet with success.',
-					'Undeniably, dreams are closely associated with success and are like anchors that hold us on the path of success. When you dream something, especially your goal, you find yourself closer to your aim, and thus you strive for it even harder.',
-					'Apparently in this un-paralleled educational institution, we encourage our children to dream, aspire and strive to seek triumph. Thus we embark each one of them on the vehicle of education and steer them through a cheerful and pleasant journey of teaching and learning. All throughout the expedition, we guide and pastor them with tender care and affection until they disembark at their destination of accomplishment.',
-				)
+		// The Principal and Vice Principal blocks, as on Home; each button opens
+		// the full message page (seed_leader_pages()).
+		$leaders        = $this->leaders();
+		$principal      = array_merge(
+			array(
+				'acf_fc_layout' => 'leader_message',
+				'style'         => 'navy',
+				'anchor'        => 'about-principal',
 			),
-			'more'           => $paras(
-				array(
-					'Nevertheless to mention, teaching and learning and churning out academic results are not only our dictum. In addition to encouraging our students to reach their academic potential, we also inculcate in them the virtues of sustainability, morality, and values. We continuously encourage students to develop the values and abilities they need to live meaningful lives as both individuals and members of the global community. To do this, we offer a supportive environment and help them hone their talents using a customized strategy combining the two educational schemas viz. scholastic and co-scholastic.',
-					'Our pedagogical realm offers a cherishing and reassuring environment that supports each student’s personal development. By flawlessly and impeccably integrating technology into the curriculum, we augment this by offering learners enough exposure to the 21st century competencies of communication, critical thinking, and problem-solving skill. Furthermore, the holistic curriculum at Sunrise English Private School incorporates service to society, life skills instruction, experiential learning, and value-based education. The extremely competent faculty makes a conscious effort to give every student the opportunity to excel and achieve their fullest potential. The instructional strategies used at SEPS are well-researched and specifically designed to accommodate the needs of our learners.',
-					'With the ultimate aim of scaling the ladder of excellence, we move hand in hand with our parents, whose constructive partnership and support is an inevitable ingredient that goes in accomplishing an all-round holistic education. We are very grateful to our parents for their sincere involvement and support in all the accomplishments of the school.',
-					'Indisputably it has to be mentioned, without a collaborative cooperation between the school and home, offering an all-inclusive education for our students would remain an unreachable chase after the wind; worthless and futile. For this reason, the entire community at Sunrise thanks each and every parent and our well-wishers for helping us steal the march over many other educational institutions and continue maintaining our mark of distinction. Consequently, this uniqueness makes us focused and enables us to stay tuned as one of the leading pioneers imparting knowledge and kindling the torch of wisdom in the hearts of the progeny.',
-					'Significantly I would like to delve deep into the need of respecting a child’s inborn trait of curiosity and inquiry. We can’t always know what’s behind a child’s question. But if we let a child know we respect the question, we’re letting that child know that we respect him and that would be a powerful way to inspire him and to make him feel that he is cared. This should be a cardinal virtue of each and every teacher and the basic tenet that makes him a quintessence to his students. At SEPS this proactive involvement is well maintained. Each crew of Sunrise School realize the fact that they leave behind them a trail of footprints in the sands of time; tracks that would obviously inspire and motivate their students. This no doubt would groom each and every student with a cutting edge to thrive in a world beckoning them with its infinite and unending opportunities.',
-					'Extracurricular activities are viewed as an important component of a well-rounded education because they give students the chance to apply their academic knowledge in a practical setting and serve as a means of reinforcing classroom lessons. Co-curricular activities are planned and carried out at Sunrise School in a way that enables the children to discover their hidden abilities, increase their self-confidence, channel their energy productively, and enable them to imbue positivity in their attitude and personality.',
-					'Celebration of various festivals, the commemoration of significant events and national holiday days in schools imprint religious tolerance, respect for those who practice other faiths, awareness of various political and social issues, and a deeper understanding of Indian culture and our illustrious past. In short, our pupils are instilled with a sense of cohesion, consensus and harmony. Our students will not only brighten their future but also contribute to a better world by having an enlightened mind, a kind heart, and a strong character.',
-					'Explicitly may I connect with the words of Henry David Thoreau, who said, “Confident dreaming and endeavoring is a vital constituent to achieve success.” As the Principal of this unmatched educational institution and a forerunner in the field of facilitating the posterity, I appeal each student to dream; ignite your dreams and set colors to them; weave plumes to your dreams and entwine them with your diligence and commitment. Dare to live the life you have dreamed for, go forward and make your dreams come true.',
-					'With these words let me take leave thanking you all once again and wishing each and every one the very best in all your ventures.',
-					'Thanks and Regards,<br><strong>Dr. Thakur S. Mulchandani</strong><br>School Director/Principal, Sunrise English Private School L.L.C O.P.C, Abu Dhabi, UAE<br>Founder President, UAE Sahodaya Schools Complex',
-				)
+			$leaders['principal']
+		);
+		$vice_principal = array_merge(
+			array(
+				'acf_fc_layout' => 'leader_message',
+				'style'         => 'light',
+				'anchor'        => 'vice-principal',
 			),
-			'more_label'     => 'Read the full message',
-			// Skills, Experience, Objective and Accomplishments are left out for now
-			// (feedback); they can be added under "Expandable details".
-			'details_title'  => '',
-			'details'        => array(),
-			'anchor'         => 'about-principal',
+			$leaders['vice_principal']
 		);
 
 		$values = array(
@@ -1316,20 +1390,6 @@ final class Seed_Command {
 			'background'    => 'lilac',
 			'layout'        => 'default',
 			'anchor'        => 'chairman',
-		);
-
-		$vice_principal = array(
-			'acf_fc_layout' => 'message',
-			'heading'       => 'About Our Vice Principal',
-			// From seps-auh.com/about-our-vice-principal.
-			'message'       => "Thomas Francis is an accomplished educationist with over 17 years of experience in the field of education.\n\nHe began his career in Bangalore, where he worked across multiple curricula and gained extensive experience in academic and administrative practices. He later served as Academic Coordinator at Bhavans Public School, Doha, Qatar, for five years, contributing significantly to curriculum planning, assessment strategies, and school improvement initiatives.\n\nIn 2020, he joined Bhavans Al Saad Indian School, Al Ain, where he has been serving as Vice Principal for the past five years. In this role, he has been responsible for academic leadership, teacher development, student welfare, and fostering a culture of discipline and excellence across the school.\n\nThomas Francis is recognized for his dedication, professionalism, and passion for education, with a proven record of building effective school systems, promoting inclusive practices, and ensuring holistic student development.\n\nHe is supported by his spouse, Liza Thomas, Editor at TMG Magazines, Sharjah, and is blessed with two children—an elder son studying in Grade 9 and a 3 year old daughter.",
-			'name'          => 'Mr. Thomas Francis, MA, M.Ed',
-			'role'          => 'Vice Principal, Sunrise English Private School',
-			'image'         => $this->image( 'staff-vice-principal.jpg', 'Mr. Thomas Francis, Vice Principal' ),
-			'quote'         => 'Building effective school systems and ensuring every student’s holistic development.',
-			'background'    => 'lilac',
-			'layout'        => 'reversed',
-			'anchor'        => 'vice-principal',
 		);
 
 		$team = array(

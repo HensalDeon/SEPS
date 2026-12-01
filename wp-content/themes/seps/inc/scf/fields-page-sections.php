@@ -53,6 +53,7 @@ function page_section_templates(): array {
 		'albums'          => 'albums',
 		'confirmation'    => 'confirmation',
 		'profile'         => 'profile',
+		'leader_message'  => 'principal',
 	);
 }
 
@@ -1484,6 +1485,42 @@ function page_section_layouts(): array {
 				),
 				link_field( 'ps_confirmation', 'button', __( 'Button (blue)', 'seps' ) ),
 				link_field( 'ps_confirmation', 'button_2', __( 'Second button (lilac)', 'seps' ) ),
+			)
+		),
+
+		'layout_seps_ps_leader_message' => $layout(
+			'leader_message',
+			__( 'Principal / Vice Principal message (as on Home)', 'seps' ),
+			array(
+				field(
+					'ps_leader',
+					'style',
+					'button_group',
+					__( 'Style', 'seps' ),
+					array(
+						'choices'       => array(
+							'navy'  => __( 'Navy, photo left (Principal)', 'seps' ),
+							'light' => __( 'Light, photo right (Vice Principal)', 'seps' ),
+						),
+						'default_value' => 'navy',
+					)
+				),
+				field( 'ps_leader', 'heading', 'text', __( 'Heading', 'seps' ) ),
+				field(
+					'ps_leader',
+					'message',
+					'textarea',
+					__( 'Message', 'seps' ),
+					array(
+						'rows'         => 8,
+						'new_lines'    => 'wpautop',
+						'instructions' => __( 'Separate paragraphs with a blank line.', 'seps' ),
+					)
+				),
+				image_field( 'ps_leader', 'image', __( 'Photo', 'seps' ) ),
+				field( 'ps_leader', 'name', 'text', __( 'Name', 'seps' ) ),
+				field( 'ps_leader', 'role', 'text', __( 'Designation', 'seps' ) ),
+				link_field( 'ps_leader', 'button', __( 'Button', 'seps' ), array( 'instructions' => __( 'E.g. "Read Full Profile" → the full message page.', 'seps' ) ) ),
 			)
 		),
 
