@@ -1039,7 +1039,7 @@ final class Seed_Command {
 		return array(
 			'principal'      => array(
 				'heading' => 'A Message from the Principal',
-				'message' => "At Sunrise English Private School, we believe every student has the potential to learn, grow and make a difference. Our role is to create an environment where young minds are encouraged to think independently, discover their strengths and grow with confidence.\n\nAs we prepare our students to meet the challenges of a changing world, we remain committed to academic excellence, strong values and the holistic development of every learner.",
+				'message' => 'Warm Greetings from the guild of Sunrise English Private School (SEPS). To begin with, let me quote the words of Henry David Thoreau, who said “I learned this, at least, by my experiment; that if one advances confidently in the direction of his dreams, and endeavors to live the life which he has imagined, he will meet with a success unexpected in common hours.”',
 				'image'   => $this->image( 'principal.jpg', 'Dr. Thakur S. Mulchandani at his desk' ),
 				'name'    => 'Dr. Thakur S. Mulchandani',
 				'role'    => 'School Director & Principal, Sunrise English Private School',
