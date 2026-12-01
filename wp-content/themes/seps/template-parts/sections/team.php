@@ -95,7 +95,7 @@ $seps_initials = static function ( string $name ): string {
 		<?php endif; ?>
 
 		<?php foreach ( $seps_groups as $seps_group ) : ?>
-			<div class="team__group team__group--<?php echo esc_attr( $seps_group['style'] ); ?>">
+			<div class="team__group team__group--<?php echo esc_attr( $seps_group['style'] ); ?><?php echo $seps_group['heading'] ? '' : ' team__group--untitled'; ?>">
 				<?php if ( $seps_group['heading'] ) : ?>
 					<h3 class="team__group-title"><?php echo esc_html( $seps_group['heading'] ); ?></h3>
 				<?php endif; ?>

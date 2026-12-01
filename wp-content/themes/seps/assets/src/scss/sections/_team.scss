@@ -54,8 +54,12 @@
 	}
 
 	&__group--grid {
-		@include mq(xl) {
-			padding: 3rem 2rem; // As in the design's Leadership Team box.
+		// A titled grid sits in a padded box (the design's Leadership Team box);
+		// without a title it lines up with the section heading.
+		&:not(.team__group--untitled) {
+			@include mq(xl) {
+				padding: 3rem 2rem;
+			}
 		}
 
 		.team__grid {

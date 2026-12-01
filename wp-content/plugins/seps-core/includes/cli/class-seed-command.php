@@ -1344,15 +1344,12 @@ final class Seed_Command {
 		$team = array(
 			'acf_fc_layout' => 'team',
 			'heading'       => 'Senior Leadership Team',
-			'intro'         => 'Meet the leaders and educators who guide Sunrise English Private School and support the academic, personal and holistic development of our students.',
+			'intro'         => '',
+			// Feedback: only the team grid, straight under the heading. The
+			// Principal and Vice Principal have their own sections above.
 			'groups'        => array(
 				array(
-					'heading' => 'Principals',
-					'team'    => $this->teams['principals'],
-					'style'   => 'featured',
-				),
-				array(
-					'heading' => 'Leadership Team',
+					'heading' => '',
 					'team'    => $this->teams['leadership-team'],
 					'style'   => 'grid',
 				),
