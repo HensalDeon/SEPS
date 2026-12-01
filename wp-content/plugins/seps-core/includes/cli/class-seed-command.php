@@ -1213,7 +1213,6 @@ final class Seed_Command {
 
 		// The Principal's message and profile, from seps-auh.com/about-our-principal.
 		$paras    = static fn( array $items ): string => '<p>' . implode( '</p><p>', $items ) . '</p>';
-		$bullets  = static fn( array $items ): string => '<ul><li>' . implode( '</li><li>', $items ) . '</li></ul>';
 		$principal = array(
 			'acf_fc_layout'  => 'profile',
 			'background'     => 'white',
@@ -1245,74 +1244,10 @@ final class Seed_Command {
 				)
 			),
 			'more_label'     => 'Read the full message',
-			'details_title'  => 'Professional Profile',
-			'details'        => array(
-				array(
-					'title'   => 'Skills',
-					'content' => $bullets(
-						array(
-							'Leadership &amp; Management',
-							'Budget &amp; Fiscal Administration',
-							'Strategic Planning and Implementation',
-							'Policy Development and Implementation',
-							'Operations Oversight',
-							'Program Design and Implementation',
-							'Evaluation and Assessment',
-							'Education Leadership',
-							'Staff Evaluation',
-							'Data-Driven Decision-Making',
-							'Performance Metrics &amp; Measures',
-							'Team Leadership',
-							'Relationship Management',
-							'Public Outreach',
-							'Community Relations',
-						)
-					),
-				),
-				array(
-					'title'   => 'Experience',
-					'content' => '<h4>Examination Roles</h4><p>Maharashtra State Board: Examiner for 9 years, Moderator for 7 years, and Chief Moderator for 1 year in Geometry.</p>'
-						. '<h4>Teaching Experience</h4>' . $bullets( array( 'Ryan Group of Schools, Mumbai: 16 years', 'Rahul Group of Schools: 5 years' ) )
-						. '<h4>Leadership and Achievements</h4>' . $bullets(
-							array(
-								'Demonstrated strong leadership acumen in previous designations.',
-								'Encouraged focus on academic achievement and instructional excellence.',
-								'Implemented strategies that increased graduation percentages.',
-								'Provided comprehensive support and guidance to students for post-secondary plans, enhancing preparedness with robust resources and insights.',
-								'Addressed educational issues, directed professional development, and increased instructional focus with staff through feedback and evaluation.',
-								'Currently serving as School Director/Principal at Sunrise School, Abu Dhabi, UAE, since 2013.',
-							)
-						),
-				),
-				array(
-					'title'   => 'Professional Objective',
-					'content' => $paras(
-						array(
-							'I aim to build and sustain reciprocal family and community partnerships and leverage those partnerships to cultivate inclusive, caring, and culturally responsive school communities. Developing trust and creating a sense of transparency and shared purpose with parents, staff, community members, and students is also one of my prime objectives, as it provides opportunities for continual learning and growth.',
-							'One of my hopes as an educator is to instill a love of learning in my students, as I share my own passion for learning with them. I feel there is a need for compassionate, strong, and dedicated individuals who are excited about working with children. In our competitive society, it is important for students to not only receive a solid education but to work with someone who is aware of and sensitive to their individual needs. I am such a person and will always strive to be the best educator that I can be.',
-							'As an Educational Facilitator I also intend to offer professional development opportunities and support services to teachers, as well as create an environment where teachers are able to experiment and innovate. As a visionary, I intend to provide momentum and direction not only for school leaders but for each and every member of the community of schools.',
-							'Basically, as a teacher at heart; a teacher of my students, my children, I believe success is achieved when a leader generates inspiration, motivation, and excitement among students, and that is exactly what I, as a Principal, would do, for I strongly believe true learning goes far beyond a curriculum. With this objective in mind, I have confidence that we can win a better future for our posterity.',
-							'<strong>“Winners don’t do different things; they do things differently.”</strong>',
-						)
-					),
-				),
-				array(
-					'title'   => 'Accomplishments',
-					'content' => '<h4>Current Role</h4><p>Currently the Chairman of UAE SAHODAYA SCHOOLS COMPLEX since June 2022.</p>'
-						. '<h4>Awards &amp; Recognitions</h4>' . $bullets(
-							array(
-								'Awarded the prestigious ‘Dr. APJ Abdul Kalam Outstanding Principal Award-2017’.',
-								'Conferred GLOBAL GREEN SCHOOL STEWARDSHIP AWARD -2017 at United Nations, New York, USA on 22nd September, 2017.',
-								'Nomination by the Department of School Education and Literacy, Ministry of Human Resources Department, Government of India for National Awards.',
-								'Presented with School Excellence awards 2016 by Brain feed among top 25 Indian Schools of the Middle East.',
-								'Chapter Convener of CBSE Gulf council for 2017-2018.',
-								'Won Econs Education Summit and award for Flagship School and Green initiatives in New Delhi, India on 23.04.2016.',
-								'Conferred with “Outstanding School Trophy” and cheque of Rs.10,000/- by Silver zone foundation, New Delhi, India.',
-							)
-						)
-						. '<h4>Professional Development</h4><p>Conducted more than 200 continuous professional development training sessions and Webinars on various topics.</p>',
-				),
-			),
+			// Skills, Experience, Objective and Accomplishments are left out for now
+			// (feedback); they can be added under "Expandable details".
+			'details_title'  => '',
+			'details'        => array(),
 			'anchor'         => 'about-principal',
 		);
 
