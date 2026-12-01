@@ -435,3 +435,50 @@
 		line-height: 1.25;
 	}
 }
+
+// Five per row (e.g. Student Council posters): 4 on smaller desktops.
+.card-list__grid--5 {
+	@include mq(lg) {
+		--columns: 4;
+	}
+
+	@include mq(xl) {
+		--columns: 5;
+	}
+}
+
+// Image-only cards: the whole image, uncropped (posters), opening full
+// screen. Two per row even on phones; no full-width last card.
+.card-list--image {
+	.card-list__grid {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 1rem;
+
+		@include mq(md) {
+			grid-template-columns: repeat(3, minmax(0, 1fr));
+		}
+
+		@include mq(lg) {
+			grid-template-columns: repeat(var(--columns, 3), minmax(0, 1fr));
+			gap: 1.5rem;
+		}
+	}
+
+	.card-list__item:last-child:nth-child(odd) {
+		grid-column: auto;
+	}
+
+	.photo-card {
+		padding: 0;
+		background: none;
+	}
+
+	.lightbox-trigger {
+		background: var(--color-white);
+	}
+
+	.photo-card__image {
+		height: auto;
+		object-fit: contain;
+	}
+}

@@ -47,3 +47,8 @@ Student artwork from the school's current Love for UAE blog page
 
 Staff photos from the school's current website
 (https://seps-auh.com/senior-leadership-team/), resized.
+
+## images/student-council-2026-27-*.jpg
+
+The School Cabinet Council 2026–2027 posters from the school's current
+website (https://seps-auh.com/student-council/), converted to JPEG.

@@ -15,7 +15,9 @@
  *     @type string $sizes Image sizes attribute.
  *     @type string $tag   Topic chip (bordered style).
  *     @type string $style 'photo' (default) | 'bordered' | 'document' (no
- *                         photo; a badge shows the link's file type).
+ *                         photo; a badge shows the link's file type) | 'image'
+ *                         (the whole image only, opening full screen).
+ *     @type string $group Full-screen sequence name ('image' style).
  * }
  */
 
@@ -27,7 +29,26 @@ if ( '' === $seps_title ) {
 	return;
 }
 
-$seps_style = in_array( $args['style'] ?? '', array( 'bordered', 'document' ), true ) ? $args['style'] : 'photo';
+$seps_style = in_array( $args['style'] ?? '', array( 'bordered', 'document', 'image' ), true ) ? $args['style'] : 'photo';
+
+// Image only: the whole image (e.g. a poster), opening full screen.
+if ( 'image' === $seps_style ) {
+	$seps_photo = seps_lightbox_photo(
+		absint( $args['image'] ?? 0 ),
+		(string) ( $args['group'] ?? $seps_title ),
+		'large',
+		array(
+			'class' => 'photo-card__image',
+			'alt'   => $seps_title,
+			'sizes' => (string) ( $args['sizes'] ?? '(min-width: 768px) 33vw, 100vw' ),
+		)
+	);
+
+	if ( '' !== $seps_photo ) {
+		echo '<article class="photo-card photo-card--image">' . $seps_photo . '</article>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped in seps_lightbox_photo().
+	}
+	return;
+}
 $seps_tag   = 'bordered' === $seps_style ? trim( (string) ( $args['tag'] ?? '' ) ) : '';
 $seps_text  = trim( (string) ( $args['text'] ?? '' ) );
 $seps_link  = seps_link_data( $args['link'] ?? null );

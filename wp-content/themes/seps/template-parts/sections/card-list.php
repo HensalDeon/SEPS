@@ -39,7 +39,7 @@ if ( '' === $seps_heading && ! $seps_cards ) {
 }
 
 $seps_background  = in_array( $args['background'] ?? '', array( 'white', 'lilac', 'navy' ), true ) ? $args['background'] : 'lilac';
-$seps_columns     = '4' === (string) ( $args['columns'] ?? '3' ) ? 4 : 3;
+$seps_columns     = in_array( (string) ( $args['columns'] ?? '3' ), array( '4', '5' ), true ) ? (int) $args['columns'] : 3;
 $seps_height      = in_array( $args['image_height'] ?? '', array( 'small', 'medium', 'large' ), true ) ? $args['image_height'] : 'large';
 $seps_carousel    = 'grid' !== ( $args['display'] ?? 'carousel' );
 $seps_dots        = null === ( $args['dots'] ?? null ) || ! empty( $args['dots'] ); // On unless turned off (older rows have no value).
@@ -57,7 +57,7 @@ $seps_side_image  = seps_image(
 		'sizes' => '(min-width: 1280px) 463px, 320px',
 	)
 );
-$seps_card_sizes  = 4 === $seps_columns
+$seps_card_sizes  = 3 !== $seps_columns
 	? '(min-width: 1280px) 340px, (min-width: 768px) 45vw, 100vw'
 	: '(min-width: 1280px) 524px, (min-width: 768px) 45vw, 100vw';
 
@@ -73,7 +73,7 @@ if ( $seps_panel_title ) {
 	$seps_classes[] = 'card-list--spacious';
 }
 
-if ( in_array( $args['card_style'] ?? '', array( 'bordered', 'document' ), true ) ) {
+if ( in_array( $args['card_style'] ?? '', array( 'bordered', 'document', 'image' ), true ) ) {
 	$seps_classes[] = 'card-list--' . $args['card_style'];
 }
 
@@ -92,6 +92,7 @@ foreach ( $seps_cards as $seps_card ) {
 			'sizes' => $seps_card_sizes,
 			'tag'   => $seps_card['tag'] ?? '',
 			'style' => $args['card_style'] ?? 'photo',
+			'group' => $seps_panel_title ? $seps_panel_title : $seps_heading,
 		)
 	);
 	$seps_card_html = trim( (string) ob_get_clean() );

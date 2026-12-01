@@ -46,7 +46,7 @@ place so the site works meanwhile; answer inline and we'll update the build.
 
 | # | Question | Current placeholder | Answer |
 |---|---|---|---|
-| 22 | **Student Council:** The Figma shows 4 members but 3 carousel dots, which implies more. Can we get the full Cabinet & Council of Ministers list (name, role, photo)? | The 4 members shown | _Pending_ |
+| 22 | **Student Council:** The Figma shows 4 members but 3 carousel dots, which implies more. Can we get the full Cabinet & Council of Ministers list (name, role, photo)? | The 4 members shown | Answered: the 2026–2027 posters from seps-auh.com/student-council (names and roles are on the posters) |
 | 23 | **Activity reports:** Where should the GCC Exhibition, National Day, Flag Day and Emirates Red Crescent cards link (PDFs or News posts)? And where should *Read More* go? | Cards not linked; *Read More* → News & Events | Answered from seps-auh.com/reports: each card opens its report PDF; the 3 other reports were added |
 | 24 | **Achievements:** Where should *View Teachers' Achievements 2025–26* and each year's *View* button go? | `#` | Answered from seps-auh.com/achievements (PDFs). Older years: see #63 |
 | 25 | **Media Gallery:** The year labels don't match the descriptions (e.g. card "2023–24" says "moments from the 2022–23 academic year"). Which is right? Where should *View* go? | As in the Figma; `#` | *View* answered: the Media Coverage files (seps-auh.com/media-coverage), see #64. Labels still pending |

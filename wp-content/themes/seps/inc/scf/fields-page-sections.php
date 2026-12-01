@@ -1009,6 +1009,7 @@ function page_section_layouts(): array {
 						'choices'       => array(
 							'3' => '3',
 							'4' => '4',
+							'5' => '5',
 						),
 						'default_value' => '3',
 					)
@@ -1097,9 +1098,10 @@ function page_section_layouts(): array {
 							'photo'    => __( 'Photo card', 'seps' ),
 							'bordered' => __( 'Bordered, with topic', 'seps' ),
 							'document' => __( 'Document (no photo)', 'seps' ),
+							'image'    => __( 'Image only', 'seps' ),
 						),
 						'default_value' => 'photo',
-						'instructions'  => __( 'Document cards show the file type of their link (e.g. PDF) instead of a photo.', 'seps' ),
+						'instructions'  => __( 'Document cards show the file type of their link (e.g. PDF) instead of a photo. Image-only cards show the whole image, uncropped (e.g. posters), and open it full screen; the card title is used as its description for screen readers.', 'seps' ),
 					)
 				),
 				field(

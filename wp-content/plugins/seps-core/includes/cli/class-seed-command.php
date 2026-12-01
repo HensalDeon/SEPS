@@ -2073,20 +2073,29 @@ final class Seed_Command {
 			array(
 				'acf_fc_layout' => 'card_list',
 				'background'    => 'lilac',
-				'heading'       => 'Student Council 2025–2026',
-				'intro'         => '<p>We warmly congratulate the elected members of the School Cabinet and Council of Ministers for the 2025–2026 academic year.</p><p>Your election reflects the leadership qualities you have demonstrated and the trust your peers have placed in you. As you take on these responsibilities, lead with integrity, serve by example and uphold the values and standards of our school community.</p><p>We look forward to the positive changes, ideas and initiatives you will bring to SEPS during your tenure.</p>',
+				'heading'       => 'Student Council 2026–2027',
+				'intro'         => '<p>We warmly congratulate the elected members of the School Cabinet and Council of Ministers for the 2026–2027 academic year.</p><p>Your election reflects the leadership qualities you have demonstrated and the trust your peers have placed in you. As you take on these responsibilities, lead with integrity, serve by example and uphold the values and standards of our school community.</p><p>We look forward to the positive changes, ideas and initiatives you will bring to SEPS during your tenure.</p>',
 				'signature'     => "With appreciation,\nFaculty & Staff, Sunrise English Private School",
 				'button'        => null,
-				'display'       => 'carousel',
-				'columns'       => '4',
+				'display'       => 'grid',
+				'columns'       => '5',
 				'image_height'  => 'medium',
 				'panel'         => 1,
 				'panel_title'   => 'Elected Cabinet & Council of Ministers',
-				'cards'         => array(
-					$card( 'student-life-council-1.jpg', 'Utsukta Gurung', 'Utsukta Gurung', 'Home Minister' ),
-					$card( 'student-life-council-2.jpg', 'Annmiya Aby', 'Annmiya Aby', 'Health Minister' ),
-					$card( 'student-life-council-3.jpg', 'Samit TV', 'Samit TV', 'Culture Minister' ),
-					$card( 'student-life-council-4.jpg', 'Shreyas Sanil', 'Shreyas Sanil', 'Sports Minister' ),
+				'card_style'    => 'image',
+				'filters'       => 0,
+				'list_title'    => '',
+				// The school's posters (seps-auh.com/student-council): names and roles
+				// are on the posters, which open full screen.
+				'cards'         => array_map(
+					fn( int $n, string $section ): array => array(
+						'image' => $this->image( "student-council-2026-27-{$n}.jpg", "School Cabinet Council 2026–2027: {$section}" ),
+						'title' => "School Cabinet Council 2026–2027: {$section}",
+						'text'  => '',
+						'link'  => null,
+					),
+					range( 1, 10 ),
+					array( 'KG Section', 'Primary Section (1 of 2)', 'Primary Section (2 of 2)', 'Secondary Section (1 of 7)', 'Secondary Section (2 of 7)', 'Secondary Section (3 of 7)', 'Secondary Section (4 of 7)', 'Secondary Section (5 of 7)', 'Secondary Section (6 of 7)', 'Secondary Section (7 of 7)' )
 				),
 				'image'         => 0,
 				'decor'         => 'none',
