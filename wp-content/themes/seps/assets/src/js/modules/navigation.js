@@ -9,6 +9,7 @@
 
 const DESKTOP_QUERY = '(min-width: 1440px)'; // Keep in sync with $breakpoints.nav.
 const FOCUSABLE = 'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])';
+const PANEL_OFFSET = 24; // A dropdown starts this far left of its menu item (design).
 
 function initDrawer() {
 	const toggle = document.querySelector( '[data-drawer-toggle]' );
@@ -112,8 +113,40 @@ function initDropdowns() {
 	const toggleOf = ( item ) => item.querySelector( '.site-nav__toggle' );
 	const timers = new WeakMap();
 
+	const container = document.querySelector( '.masthead__inner' );
+
+	// Desktop: start the panel just left of its menu item, as in the design,
+	// kept within the container (wide panels end up right-aligned or full
+	// width). Without JS the panels stay right-aligned (CSS).
+	const place = ( item ) => {
+		const panel = item.querySelector( '[data-mega-panel]' );
+
+		if ( ! panel || ! container ) {
+			return;
+		}
+
+		if ( ! desktop.matches ) {
+			panel.style.removeProperty( 'left' );
+			panel.style.removeProperty( 'right' );
+			return;
+		}
+
+		const masthead = panel.offsetParent ?? document.body;
+		const bounds = container.getBoundingClientRect();
+		const origin = masthead.getBoundingClientRect().left;
+		const width = panel.offsetWidth;
+		const start = item.getBoundingClientRect().left - PANEL_OFFSET;
+		const left = Math.max( bounds.left, Math.min( start, bounds.right - width ) );
+
+		panel.style.left = `${ left - origin }px`;
+		panel.style.right = 'auto';
+	};
+
 	const setOpen = ( item, open ) => {
 		clearTimeout( timers.get( item ) );
+		if ( open ) {
+			place( item );
+		}
 		item.classList.toggle( 'is-open', open );
 		toggleOf( item ).setAttribute( 'aria-expanded', String( open ) );
 	};
@@ -169,7 +202,12 @@ function initDropdowns() {
 	} );
 
 	// Switching between drawer and desktop layouts starts from a clean state.
-	desktop.addEventListener( 'change', () => closeOthers( null ) );
+	desktop.addEventListener( 'change', () => {
+		closeOthers( null );
+		items.forEach( place );
+	} );
+
+	window.addEventListener( 'resize', () => items.filter( ( item ) => item.classList.contains( 'is-open' ) ).forEach( place ) );
 }
 
 export default function initNavigation() {
