@@ -337,7 +337,8 @@
 		@include mq(nav) {
 			flex-direction: row;
 			align-items: center;
-			gap: clamp(1rem, -1.6rem + 3.4vw, 1.75rem); // → 28 @1920
+			// Eight items: tighter between 1440 and 1920 (12 → 26).
+			gap: clamp(0.75rem, -1.875rem + 2.9167vw, 1.625rem);
 		}
 	}
 
@@ -370,7 +371,7 @@
 		@include mq(nav) {
 			flex: none;
 			padding-block: 0.5rem;
-			font-size: var(--fs-base);
+			font-size: clamp(0.875rem, 0.5rem + 0.4167vw, 1rem); // 14 @1440 → 16
 			white-space: nowrap;
 		}
 
@@ -405,9 +406,15 @@
 		transition: transform var(--duration) var(--ease-out);
 	}
 
-	&__item.is-current > &__row,
-	&__item.is-open > &__row {
+	&__item.is-current > &__row {
 		color: var(--color-brand);
+	}
+
+	// The open dropdown's item is gold, as in the design (also while hovered).
+	&__item.is-open > &__row,
+	&__item.is-open > &__row .site-nav__link,
+	&__item.is-open > &__row .site-nav__toggle {
+		color: var(--color-gold);
 	}
 
 	&__toggle[aria-expanded="true"] &__chevron {
@@ -441,7 +448,7 @@
 		background: var(--color-white);
 		box-shadow:
 			0 16px 40px rgb(0 0 0 / 18%),
-			0 0 0 100vmax rgb(24 29 88 / 45%);
+			0 0 0 100vmax rgb(24 29 88 / 55%);
 		clip-path: inset(0 -100vmax -100vmax);
 		visibility: hidden;
 		opacity: 0;
@@ -464,6 +471,8 @@
 	}
 
 	&__inner {
+		--mega-gap: clamp(1.5rem, -4.5rem + 6.667vw, 3.5rem); // 24 @1440 → 56
+
 		display: flex;
 		flex-direction: column;
 		gap: 1.25rem;
@@ -472,8 +481,43 @@
 		@include mq(nav) {
 			flex-direction: row;
 			align-items: flex-start;
-			gap: clamp(1.5rem, -4.5rem + 6.667vw, 3.5rem); // 24 @1440 → 56
+			gap: var(--mega-gap);
 			padding: 2.5rem clamp(2rem, -1rem + 3.333vw, 3rem); // 40 / 32 → 48
+		}
+	}
+
+	// Links flowing into columns (four per column, up to three).
+	&__list {
+		@include bare-list;
+
+		@include mq(nav) {
+			flex: 0 1 auto;
+			width: calc(var(--mega-cols, 1) * 20.625rem + (var(--mega-cols, 1) - 1) * var(--mega-gap)); // 330 each
+			column-count: var(--mega-cols, 1);
+			column-gap: var(--mega-gap);
+		}
+	}
+
+	&__entry {
+		break-inside: avoid;
+		padding-bottom: 0.375rem;
+	}
+
+	&__sublinks {
+		@include bare-list;
+
+		padding-top: 0.375rem;
+	}
+
+	&__link--sub {
+		padding-left: 2.125rem; // 34
+
+		.mega__link-title {
+			font-size: var(--fs-sm);
+
+			@include mq(nav) {
+				font-size: 0.9375rem; // 15
+			}
 		}
 	}
 

@@ -1,6 +1,6 @@
 /**
  * Full-screen photo viewer for links marked `data-lightbox="<group>"`
- * (album mosaic, photo grids). Without JS the links open the image itself.
+ * (photo grids, image-only cards). Without JS the links open the image itself.
  *
  * Native <dialog>: focus is kept inside and Escape closes it; focus returns
  * to the photo that opened it. Arrow keys, the buttons and swipes move
@@ -117,38 +117,5 @@ export default function initLightbox() {
 		document.body.classList.remove( 'is-lightbox-open' );
 		image.removeAttribute( 'src' );
 		opener?.focus();
-	} );
-}
-
-/**
- * "Load More Photos": show long albums in batches (all photos stay in the
- * lightbox sequence). Without JS every photo shows.
- */
-export function initLoadMore() {
-	document.querySelectorAll( '[data-load-more]' ).forEach( ( list ) => {
-		const batch = Number( list.dataset.loadMore ) || 22;
-		const items = [ ...list.children ];
-		const button = list.parentElement.querySelector( '[data-load-more-button]' );
-
-		if ( ! button || items.length <= batch ) {
-			return;
-		}
-
-		let shown = batch;
-		const apply = () => {
-			items.forEach( ( item, i ) => {
-				item.hidden = i >= shown;
-			} );
-			button.hidden = shown >= items.length;
-		};
-
-		button.addEventListener( 'click', () => {
-			const first = items[ shown ];
-			shown += batch;
-			apply();
-			first?.querySelector( 'a' )?.focus();
-		} );
-
-		apply();
 	} );
 }

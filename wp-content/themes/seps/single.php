@@ -14,13 +14,15 @@ while ( have_posts() ) :
 	the_post();
 
 	$seps_post_id = get_the_ID();
-	$seps_page_id = (int) get_option( 'page_for_posts' );
+	$seps_page_id = seps_news_page_id();
 	$seps_cat     = seps_primary_category( $seps_post_id );
 	$seps_minutes = seps_reading_time( $seps_post_id );
 
 	$seps_meta = '';
-	if ( $seps_cat ) {
+	if ( $seps_cat && seps_news_has_archives() ) {
 		$seps_meta .= sprintf( '<a class="chip chip--accent" href="%1$s">%2$s</a>', esc_url( get_category_link( $seps_cat ) ), esc_html( $seps_cat->name ) );
+	} elseif ( $seps_cat ) {
+		$seps_meta .= sprintf( '<span class="chip chip--accent">%s</span>', esc_html( $seps_cat->name ) );
 	}
 	$seps_meta .= sprintf(
 		'<span><time datetime="%1$s">%2$s</time> <span aria-hidden="true">&nbsp;·&nbsp;</span> %3$s</span>',
@@ -39,6 +41,7 @@ while ( have_posts() ) :
 			'text'        => has_excerpt() ? get_the_excerpt() : '',
 			'image'       => get_post_thumbnail_id(),
 			'image_focus' => 'center',
+			// Home / News & Events (/ All News when the news list is a sub-page).
 			'breadcrumb'  => $seps_page_id ? seps_breadcrumb( $seps_page_id, $seps_page_id ) : array(),
 			'meta_html'   => $seps_meta,
 		)

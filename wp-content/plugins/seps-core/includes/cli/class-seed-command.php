@@ -123,10 +123,8 @@ final class Seed_Command {
 		'admissions'   => 'Admissions page',
 		'student-life' => 'Student Life page',
 		'news-events'  => 'News & Events page',
-		'all-news'     => 'All News page (posts page) and article sidebar',
 		'reports'      => 'Activity Reports page',
 		'love-for-uae' => 'Love for the UAE page',
-		'gallery'      => 'Photo Gallery page and albums',
 		'contact'      => 'Contact page',
 		'careers'      => 'Careers page',
 		'resources'    => 'Resources page',
@@ -148,7 +146,7 @@ final class Seed_Command {
 	 * : Comma-separated steps to run (default: all). Available: identity,
 	 * pages, reading, settings, testimonials, faqs, posts, menus (after
 	 * posts), home, staff, about, academics, admissions, student-life,
-	 * news-events, all-news, reports, love-for-uae, gallery, contact, careers,
+	 * leader-pages, news-events, reports, love-for-uae, contact, careers,
 	 * resources, registration, careers-application, legal, confirmations.
 	 *
 	 * ## EXAMPLES
@@ -161,7 +159,7 @@ final class Seed_Command {
 	 *
 	 *     # Existing site: the December 2026 design update (dropdown menus,
 	 *     # new sections and pages), keeping testimonials, FAQs, staff and Careers.
-	 *     wp seps seed --only=pages,reading,settings,posts,menus,home,about,academics,admissions,student-life,news-events,all-news,reports,love-for-uae,gallery,contact,resources,registration,careers-application,legal,confirmations
+	 *     wp seps seed --only=pages,reading,settings,posts,menus,home,about,academics,admissions,student-life,news-events,reports,love-for-uae,contact,resources,registration,careers-application,legal,confirmations
 	 *
 	 * @param array<int,string>    $args       Positional arguments (unused).
 	 * @param array<string,string> $assoc_args Associative arguments.
@@ -209,10 +207,8 @@ final class Seed_Command {
 			'admissions'   => fn() => $this->seed_admissions(),
 			'student-life' => fn() => $this->seed_student_life(),
 			'news-events'  => fn() => $this->seed_news_events(),
-			'all-news'     => fn() => $this->seed_all_news(),
 			'reports'      => fn() => $this->seed_reports(),
 			'love-for-uae' => fn() => $this->seed_love_for_uae(),
-			'gallery'      => fn() => $this->seed_gallery(),
 			'contact'      => fn() => $this->seed_contact(),
 			'careers'      => fn() => $this->seed_careers(),
 			'resources'    => fn() => $this->seed_resources(),
@@ -250,10 +246,10 @@ final class Seed_Command {
 	 * Top-level pages from the Figma sitemap.
 	 *
 	 * Most sitemap sub-items (e.g. About → Vision & Mission, Leadership) are
-	 * sections on their page, reached from the header dropdowns. News &
-	 * Events has four real sub-pages (All News, Love for UAE, Activity
-	 * Reports, Photo Gallery). The thank-you pages are opened by the forms
-	 * after sending. Pages seeded by earlier versions that are no longer in
+	 * sections on their page, reached from the header dropdowns. Sub-pages:
+	 * News & Events → Love for the UAE, Activity Reports; About → Principal’s
+	 * and Vice Principal’s Message. The thank-you pages are opened by the
+	 * forms after sending. Pages seeded by earlier versions that are no longer in
 	 * this list are moved to the Trash.
 	 */
 	private function seed_pages(): void {
@@ -271,11 +267,10 @@ final class Seed_Command {
 			'careers-application' => 'Careers Application',
 			'privacy-policy' => 'Privacy Policy',
 			'terms'          => 'Terms & Conditions',
-			// Sub-pages of News & Events.
-			'all-news'       => array( 'All News', 'news-events' ),
+			// Sub-pages of News & Events. (All News and Photo Gallery were removed
+			// in the design; earlier seeds' copies go to the Trash below.)
 			'love-for-uae'   => array( 'Love for the UAE', 'news-events' ),
 			'reports'        => array( 'Activity Reports', 'news-events' ),
-			'photo-gallery'  => array( 'Photo Gallery', 'news-events' ),
 			// Sub-pages of About: the full messages ("Read Full Profile").
 			'principals-message'      => array( 'Principal’s Message', 'about' ),
 			'vice-principals-message' => array( 'Vice Principal’s Message', 'about' ),
@@ -313,6 +308,24 @@ final class Seed_Command {
 				wp_trash_post( $id );
 				WP_CLI::log( sprintf( '  Moved obsolete page to Trash: %s', get_the_title( $id ) ) );
 			}
+		}
+
+		// Demo photo albums from earlier seeds (the Photo Gallery was removed).
+		$albums = get_posts(
+			array(
+				'post_type'        => 'seps_album',
+				'post_status'      => array( 'publish', 'draft', 'private', 'pending', 'future' ),
+				'posts_per_page'   => -1,
+				'fields'           => 'ids',
+				'meta_key'         => self::SEED_META, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- CLI only.
+				'suppress_filters' => true,
+			)
+		);
+		foreach ( $albums as $id ) {
+			wp_trash_post( $id );
+		}
+		if ( $albums ) {
+			WP_CLI::log( sprintf( '  Moved %d demo photo albums to Trash (the Photo Gallery was removed).', count( $albums ) ) );
 		}
 
 		// Remove WordPress' default sample content (moved to Trash, recoverable).
@@ -364,8 +377,9 @@ final class Seed_Command {
 	private function seed_reading_settings(): void {
 		update_option( 'show_on_front', 'page' );
 		update_option( 'page_on_front', $this->pages['home'] );
-		// News & Events is a section page; the list of all posts is All News.
-		update_option( 'page_for_posts', $this->pages['all-news'] );
+		// No list of all posts (All News was removed in the design): articles
+		// lead back to News & Events (Site Settings → News articles).
+		update_option( 'page_for_posts', 0 );
 
 		if ( '' === (string) get_option( 'permalink_structure' ) ) {
 			update_option( 'permalink_structure', '/%postname%/' );
@@ -399,30 +413,29 @@ final class Seed_Command {
 						'url'    => (string) wp_get_attachment_url( $this->document( 'mandatory-public-disclosure.pdf', 'Mandatory Public Disclosure' ) ),
 						'target' => '_blank',
 					),
-					$page( 'resources' ),
-					$page( 'careers' ),
 				),
 			),
+			// The menu name is the column heading.
 			'footer_campus'  => array(
-				'Explore Our Campus',
+				'About Us',
 				array(
-					$link( 'Facilities & Infrastructure', get_permalink( $this->pages['resources'] ) . '#facilities' ),
-					$link( 'Sports & Activities', get_permalink( $this->pages['student-life'] ) . '#activities' ),
-					$link( 'Arts & Student Life', get_permalink( $this->pages['student-life'] ) . '#arts' ),
-					$page( 'photo-gallery' ),
+					$link( 'School Profile', get_permalink( $this->pages['about'] ) . '#school-profile' ),
+					$link( 'Vision and Mission', get_permalink( $this->pages['about'] ) . '#vision-mission' ),
+					$link( 'Chairman’s Message', get_permalink( $this->pages['about'] ) . '#chairman' ),
+					$link( 'Senior Leadership Team', get_permalink( $this->pages['about'] ) . '#leadership' ),
 				),
 			),
 			'footer_quick'   => array(
 				'Quick Links',
 				array(
 					$page( 'home' ),
-					$page( 'about' ),
+					array( 'page' => 'about', 'title' => 'About Us' ),
 					$page( 'academics' ),
-					$link( 'CBSE Portal', 'https://www.cbse.gov.in/' ),
-					$page( 'admissions' ),
-					$page( 'student-life' ),
-					$page( 'news-events' ),
-					$page( 'careers' ),
+					$link( 'CBSE', get_permalink( $this->pages['academics'] ) . '#mandatory-disclosure' ),
+					array( 'page' => 'admissions', 'title' => 'Admission' ),
+					$link( 'School Fees', get_permalink( $this->pages['admissions'] ) . '#fee-structure' ),
+					array( 'page' => 'news-events', 'title' => 'News and Events' ),
+					array( 'page' => 'careers', 'title' => 'Career' ),
 					$page( 'contact' ),
 					$page( 'register-now' ),
 				),
@@ -463,23 +476,21 @@ final class Seed_Command {
 	}
 
 	/**
-	 * Header navigation with dropdowns: top-level page → column headings →
-	 * links (with a description line), plus a photo card per dropdown.
+	 * Header navigation: the school's current menu, item for item (design:
+	 * "Nav (live menu)"). Home and Contact are plain links; the others open a
+	 * dropdown of links (with a description line) and, for four of them, a
+	 * photo card. A link under a link shows indented.
 	 *
 	 * @return array<int,array<string,mixed>>
 	 */
 	private function primary_menu(): array {
 		$at      = fn( string $page, string $anchor = '' ): string => (string) get_permalink( $this->pages[ $page ] ) . ( '' !== $anchor ? '#' . $anchor : '' );
-		$item    = static fn( string $title, string $url, string $description, bool $new_tab = false ): array => array(
+		$item    = static fn( string $title, string $url, string $description, bool $new_tab = false, array $children = array() ): array => array(
 			'title'       => $title,
 			'url'         => $url,
 			'description' => $description,
 			'target'      => $new_tab ? '_blank' : '',
-		);
-		$column  = static fn( string $title, array $links ): array => array(
-			'title'    => $title,
-			'url'      => '#',
-			'children' => $links,
+			'children'    => $children,
 		);
 		$feature = fn( string $image, string $heading, string $text, array $button, string $style = 'white' ): array => array(
 			'feature_image'        => $this->photo( $image ),
@@ -489,172 +500,105 @@ final class Seed_Command {
 			'feature_button_style' => $style,
 		);
 		$pdf     = fn( string $path, string $name, string $title ): string => $this->school_file( $path, $title, $name );
-		$newest  = get_posts(
-			array(
-				'post_type'      => 'post',
-				'posts_per_page' => 1,
-				'fields'         => 'ids',
-				'post__in'       => array_filter( array( $this->find( 'post', 'news-featured' ) ) ),
-			)
-		);
+		$story   = $this->find( 'post', 'news-featured' );
 
 		return array(
+			array( 'page' => 'home' ),
 			array(
 				'page'     => 'about',
+				'title'    => 'About Us',
 				'feature'  => $feature( 'nav-feature-about.jpg', 'Established 1988', 'Nearly four decades of CBSE education in Abu Dhabi.', $this->link( 'about', 'About SEPS' ) ),
 				'children' => array(
-					$column(
-						'Who We Are',
+					$item( 'School Profile', $at( 'about', 'school-profile' ), 'Our history since 1988 and who we serve' ),
+					$item( 'Vision and Mission', $at( 'about', 'vision-mission' ), 'What we stand for and where we are heading' ),
+					$item( 'School Vision 2025-2030', $pdf( '2026/01/SCHOOL-VISION-2-3.pdf', 'school-vision-2025-2030.pdf', 'School Vision 2025–2030' ), 'Our five-year plan (PDF)', true ),
+					$item( 'Chairman’s Message', $at( 'about', 'chairman' ), 'A message from our Chairman' ),
+					$item( 'About Our Principal', $at( 'principals-message' ), 'Dr. Thakur S. Mulchandani' ),
+					$item( 'About Our Vice Principal', $at( 'vice-principals-message' ), 'Mr. Thomas Francis' ),
+					$item( 'Senior Leadership Team', $at( 'about', 'leadership' ), 'The people who lead SEPS' ),
+					$item( 'Student Council', $at( 'student-life', 'student-council' ), 'Elected cabinet and council of ministers' ),
+					$item( 'Core Values and Code of Conduct', $at( 'about', 'code-of-conduct' ), 'The values and behaviour we expect' ),
+					$item( 'Policies', $at( 'resources', 'policies' ), 'All school policies' ),
+					$item( 'Annual Report 2024-2025', $pdf( '2026/02/Annual-Report-24-25-FINAL.pdf', 'annual-report-2024-25.pdf', 'Annual Report 2024–25' ), 'Our year in review (PDF)', true ),
+					$item( 'School Inspection Report', $at( 'resources', 'inspection-report' ), 'ADEK Irtiqa’a 2024/25' ),
+					$item(
+						'SEPS Parent School Contract',
+						$pdf( '2026/06/SEPS-Parent-School-Contract-.pdf', 'seps-parent-school-contract.pdf', 'SEPS Parent-School Contract' ),
+						'Parent–school agreement (PDF)',
+						true,
 						array(
-							$item( 'School Profile', $at( 'about', 'school-profile' ), 'Our history since 1988 and who we serve' ),
-							$item( 'Vision & Mission', $at( 'about', 'vision-mission' ), 'What we stand for and where we are heading' ),
-							$item( 'School Vision 2025–2030', $pdf( '2026/01/SCHOOL-VISION-2-3.pdf', 'school-vision-2025-2030.pdf', 'School Vision 2025–2030' ), 'Our five-year plan (PDF)', true ),
-							$item( 'Core Values & Code of Conduct', $at( 'about', 'code-of-conduct' ), 'The values and behaviour we expect' ),
+							$item( 'Parents Council Framework 2026-27', $pdf( '2026/06/FRAMEWORK-FOR-THE-ESTABLISHMENT-OF-THE-PARENTS-COUNCIL-ACADEMIC-YEAR-2026-2027.pdf', 'parents-council-framework-2026-27.pdf', 'Framework for the Parents’ Council 2026–2027' ), 'Establishment of the Parents Council (PDF)', true ),
 						)
 					),
-					$column(
-						'Leadership',
-						array(
-							$item( 'Chairman’s Message', $at( 'about', 'chairman' ), 'A welcome from our Chairman' ),
-							$item( 'Principal’s Message', $at( 'about', 'about-principal' ), 'Dr. Thakur S. Mulchandani' ),
-							$item( 'Vice Principal’s Message', $at( 'about', 'vice-principal' ), 'Mr. Thomas Francis' ),
-							$item( 'Senior Leadership Team', $at( 'about', 'leadership' ), 'The people who lead SEPS' ),
-						)
-					),
-					$column(
-						'Reports & Policies',
-						array(
-							$item( 'School Policies', $at( 'resources', 'policies' ), 'All 43 school policies' ),
-							$item( 'Annual Report 2024–25', $pdf( '2026/02/Annual-Report-24-25-FINAL.pdf', 'annual-report-2024-25.pdf', 'Annual Report 2024–25' ), 'Our year in review (PDF)', true ),
-							$item( 'School Inspection Report', $at( 'resources', 'inspection-report' ), 'ADEK Irtiqa’a 2024/25' ),
-							$item( 'Parent Handbook', $at( 'resources', 'parent-handbook' ), 'Everything parents need to know' ),
-						)
-					),
+					$item( 'Parent Handbook', $pdf( '2025/01/Parent-Handbook.pdf', 'parent-handbook.pdf', 'Parent Handbook' ), 'Everything parents need to know (PDF)', true ),
+					$item( 'Alumni', $at( 'student-life', 'alumni' ), 'Stay connected with SEPS' ),
 				),
 			),
 			array(
 				'page'     => 'academics',
 				'feature'  => $feature( 'nav-feature-academics.jpg', 'CBSE Affiliated', 'A strong academic foundation from KG I to Grade XII.', $this->link( 'academics', 'Explore Academics' ) ),
 				'children' => array(
-					$column(
-						'Learning at SEPS',
-						array(
-							$item( 'Curriculum', $at( 'academics', 'curriculum' ), 'CBSE from KG to Grade XII' ),
-							$item( 'Subjects Offered', $at( 'academics', 'courses' ), 'Subjects and streams by grade' ),
-							$item( 'Class & School Timings', $at( 'academics', 'timings' ), 'Daily schedule for each section' ),
-							$item( 'Rules & Exam Regulations', $at( 'resources', 'school-rules' ), 'Academic rules and exam guidelines' ),
-						)
-					),
-					$column(
-						'CBSE',
-						array(
-							$item( 'CBSE Mandatory Disclosure', $at( 'academics', 'mandatory-disclosure' ), 'Documents required by CBSE' ),
-							$item( 'CBSE Registration & Exam Fees', $pdf( '2026/09/CBSE-REGISTRATION-AND-BOARD-EXAM-FEE-DETAILS-2-1-1.pdf', 'cbse-registration-board-exam-fees.pdf', 'CBSE Registration and Board Exam Fee Details' ), 'Board exam fee details (PDF)', true ),
-							$item( 'CBSE Login', 'https://www.cbse.gov.in/', 'Opens the CBSE portal', true ),
-						)
-					),
+					$item( 'Class Timing', $at( 'academics', 'timings' ), 'Daily schedule for each section' ),
+					$item( 'Curriculum', $at( 'academics', 'curriculum' ), 'CBSE from KG to Grade XII' ),
+					$item( 'Subjects Offered', $at( 'academics', 'courses' ), 'Subjects and streams by grade' ),
+					$item( 'Rules and Regulation', $at( 'resources', 'school-rules' ), 'School rules and exam guidelines' ),
+				),
+			),
+			array(
+				'title'    => 'CBSE',
+				'url'      => $at( 'academics', 'mandatory-disclosure' ),
+				'children' => array(
+					$item( 'CBSE Mandatory Public Disclosure', $at( 'academics', 'mandatory-disclosure' ), 'Documents required by CBSE' ),
+					$item( 'CBSE Login', 'https://www.cbse.gov.in/', 'Opens the CBSE portal', true ),
 				),
 			),
 			array(
 				'page'     => 'admissions',
+				'title'    => 'Admission',
 				'feature'  => $feature( 'nav-feature-admissions.jpg', 'Admissions Open 2027–28', 'Registrations are open for KG to Grade XI.', $this->link( 'register-now', 'Register Now' ), 'yellow' ),
 				'children' => array(
-					$column(
-						'Joining SEPS',
-						array(
-							$item( 'Admission Process & Criteria', $at( 'admissions', 'admission-process' ), 'Steps, age criteria and documents' ),
-							$item( 'Registration & Timelines 2027–28', $at( 'admissions', 'registrations' ), 'Key dates for the new year' ),
-							$item( 'Admission FAQs', $at( 'admissions', 'faqs' ), 'Answers to common questions' ),
-							$item( 'Register Now', $at( 'register-now' ), 'Opens the online registration form' ),
-						)
-					),
-					$column(
-						'Fees & Services',
-						array(
-							$item( 'Fee Structure 2026–27', $at( 'admissions', 'fee-structure' ), 'Tuition fees by grade' ),
-							$item( 'Transport', $at( 'admissions', 'transport' ), 'Bus routes and transport fees' ),
-							$item( 'Uniform', $at( 'admissions', 'uniform' ), 'Uniform guide and where to buy' ),
-							$item( 'Withdrawals & TC', $at( 'admissions', 'withdrawals' ), 'Leaving SEPS and transfer certificates' ),
-						)
-					),
-				),
-			),
-			array(
-				'page'     => 'student-life',
-				'feature'  => $feature( 'nav-feature-student-life.jpg', 'More Than a School Day', 'Discover the clubs, events and friendships that shape our students.', $this->link( 'student-life', 'Explore Student Life' ) ),
-				'children' => array(
-					$column(
-						'Life at SEPS',
-						array(
-							$item( 'Activities & Clubs', $at( 'student-life', 'activities' ), 'Sports, clubs and events' ),
-							$item( 'Arts at SEPS', $at( 'student-life', 'arts' ), 'Music, dance, drama and visual arts' ),
-							$item( 'Student Council', $at( 'student-life', 'student-council' ), 'Student leadership and voice' ),
-							$item( 'Achievements', $at( 'student-life', 'achievements' ), 'Student and teacher achievements' ),
-						)
-					),
-					$column(
-						'Community',
-						array(
-							$item( 'Media Gallery', $at( 'photo-gallery' ), 'Photos from every school year' ),
-							$item( 'Alumni', $at( 'student-life', 'alumni' ), 'Stay connected with SEPS' ),
-						)
-					),
+					$item( 'CBSE Registration and Board Exam Fee Details', $pdf( '2026/09/CBSE-REGISTRATION-AND-BOARD-EXAM-FEE-DETAILS-2-1-1.pdf', 'cbse-registration-board-exam-fees.pdf', 'CBSE Registration and Board Exam Fee Details' ), 'Board exam fee details (PDF)', true ),
+					$item( 'Registration and Admission Timelines 2027-2028', $pdf( '2026/11/REGISTRATION-AND-ADMISSION-TIMELINES-2027-1-1.pdf', 'registration-admission-timelines-2027-28.pdf', 'Registration and Admission Timelines 2027–2028' ), 'Key dates for the new year (PDF)', true ),
+					$item( 'Admission Process', $at( 'admissions', 'admission-process' ), 'Steps, age criteria and documents' ),
+					$item( 'School Timing', $at( 'contact', 'contact-details' ), 'School hours and visiting time' ),
+					$item( 'Transport', $at( 'admissions', 'transport' ), 'Bus routes and transport fees' ),
+					$item( 'Fee Structure', $at( 'admissions', 'fee-structure' ), 'Tuition fees by grade' ),
+					$item( 'Uniform', $at( 'admissions', 'uniform' ), 'Uniform guide for boys and girls' ),
+					$item( 'Withdrawals', $at( 'admissions', 'withdrawals' ), 'Leaving SEPS and transfer certificates' ),
 				),
 			),
 			array(
 				'page'     => 'news-events',
+				'title'    => 'News and Events',
 				'feature'  => $feature(
 					'nav-feature-news.jpg',
 					'Latest: UAE National Day',
 					'How SEPS celebrated the nation on 30 November 2026.',
 					array(
-						'url'    => $newest ? (string) get_permalink( $newest[0] ) : $at( 'all-news' ),
+						'url'    => $story ? (string) get_permalink( $story ) : $at( 'news-events' ),
 						'title'  => 'Read Story',
 						'target' => '',
 					)
 				),
 				'children' => array(
-					$column(
-						'Latest',
-						array(
-							$item( 'All News', $at( 'all-news' ), 'Stories and updates from SEPS' ),
-							$item( 'SEPS Chronicle', $at( 'news-events', 'chronicle' ), 'Our school newsletter' ),
-							$item( 'ADEK School Calendar', $at( 'news-events', 'school-calendar' ), 'Key dates for 2026–27' ),
-							$item( 'Media Coverage', $at( 'news-events', 'media-coverage' ), 'SEPS in the news' ),
-						)
-					),
-					$column(
-						'Stories & Gallery',
-						array(
-							$item( 'Love for UAE Blog', $at( 'love-for-uae' ), 'Student stories, poems and artwork' ),
-							$item( 'Activity Reports', $at( 'reports' ), 'National Day, Flag Day and more' ),
-							$item( 'Photo Gallery', $at( 'photo-gallery' ), 'Albums from school events' ),
-							$item( 'Facebook Page', 'https://www.facebook.com/sepsauh/', 'Follow us on Facebook', true ),
-						)
-					),
+					$item( 'ADEK School Calendar', $pdf( '2026/10/ADEK-School-Calendar-Indian-SUNRISE-ENGLISH-PRIVATE-SCHOOL-L.L.C-O.P.C-9120-2026-2027-.pdf', 'adek-school-calendar-2026-27.pdf', 'ADEK School Calendar 2026–27' ), 'Key dates for 2026–27 (PDF)', true ),
+					$item( 'SEPS – Chronicle', $pdf( '2026/01/The-sunrise-Chronicle.pdf', 'sunrise-chronicle.pdf', 'The Sunrise Chronicle' ), 'Our school newsletter (PDF)', true ),
+					$item( 'Achievements', $at( 'student-life', 'achievements' ), 'Student and teacher achievements' ),
+					$item( 'Media coverage', $at( 'news-events', 'media-coverage' ), 'SEPS in the news' ),
+					$item( 'National Identity Activities', $at( 'reports' ), 'National Day, Flag Day and more' ),
+					$item( 'Blog-Love For UAE', $at( 'love-for-uae' ), 'Student stories, poems and artwork' ),
+					$item( 'Facebook Page', 'https://www.facebook.com/sepsauh/', 'Follow us on Facebook', true ),
 				),
 			),
 			array(
-				'page'     => 'contact',
-				'feature'  => $feature( 'nav-feature-contact.jpg', 'Call +971 2 552 9989', "school@seps-auh.com\nP.O. Box 71356, Shabiya, ME-09, Abu Dhabi", $this->section_link( 'contact', 'enquiry-form', 'Send Enquiry' ) ),
+				'page'     => 'careers',
+				'title'    => 'Career',
 				'children' => array(
-					$column(
-						'Get in Touch',
-						array(
-							$item( 'Send an Enquiry', $at( 'contact', 'enquiry-form' ), 'Ask us anything about SEPS' ),
-							$item( 'Contact Details', $at( 'contact', 'contact-details' ), 'Phone, email and office hours' ),
-							$item( 'Location Map', $at( 'contact', 'location' ), 'Find us in Shabiya, Abu Dhabi' ),
-						)
-					),
-					$column(
-						'Also Useful',
-						array(
-							$item( 'Careers', $at( 'careers' ), 'Join our team' ),
-							$item( 'Register Now', $at( 'register-now' ), 'Apply for a place' ),
-						)
-					),
+					$item( 'Career – Academic', $at( 'careers', 'roles' ), 'Teaching roles at SEPS' ),
+					$item( 'Career – Non Academic', $at( 'careers', 'roles' ), 'Administrative and support roles' ),
 				),
 			),
+			array( 'page' => 'contact' ),
 		);
 	}
 
@@ -698,6 +642,12 @@ final class Seed_Command {
 
 		// Footer subscribe form; mails the school email saved above.
 		update_field( 'field_seps_settings_newsletter_form', $this->newsletter_form(), 'option' );
+
+		// News articles: where "View All News" leads, and the sidebar box.
+		update_field( 'field_seps_settings_news_page', $this->pages['news-events'], 'option' );
+		update_field( 'field_seps_settings_article_cta_title', 'Admissions Open 2027–28', 'option' );
+		update_field( 'field_seps_settings_article_cta_text', 'Give your child a strong start at SEPS, from KG to Grade XII.', 'option' );
+		update_field( 'field_seps_settings_article_cta_button', $this->link( 'register-now', 'Register Now' ), 'option' );
 	}
 
 	/**
@@ -979,7 +929,7 @@ final class Seed_Command {
 				'enabled' => 1,
 				'heading' => 'Spaces That Inspire Learning',
 				'intro'   => 'Our learning environment brings together dedicated academic facilities, creative spaces and opportunities for students to explore, experiment and stay active.',
-				'button'  => $this->link( 'photo-gallery', 'View Gallery' ),
+				'button'  => $this->section_link( 'student-life', 'media-gallery', 'View Gallery' ),
 				'items'   => $this->facility_items(),
 				'note_title' => self::CLINIC[0],
 				'note_text'  => self::CLINIC[1],
@@ -2038,18 +1988,14 @@ final class Seed_Command {
 			array( 'Explore the latest achievements, milestones and accomplishments from the 2025–26 academic year.', $this->school_link( 'View', '2026/06/School-Achievements-2025-2026.pdf', 'school-achievements-2025-26.pdf', 'School Achievements 2025–26' ) ),
 		);
 
-		// Each year opens its albums on the Photo Gallery page. Texts as in the
-		// design (the year labels and descriptions do not match; see OPEN-QUESTIONS.md).
-		$albums  = (string) get_permalink( $this->pages['photo-gallery'] );
-		$view    = static fn( string $year ): array => array(
-			'url'    => add_query_arg( 'school-year', $year, $albums ) . '#albums',
-			'title'  => 'View',
-			'target' => '',
-		);
-		$gallery = array(
-			array( 'Memorable moments from the 2022–23 academic year.', $view( '2023-24' ) ),
-			array( 'A glimpse into school life and memorable moments from 2023–24.', $view( '2024-25' ) ),
-			array( 'Explore moments from classrooms, activities, events and celebrations from 2024–25.', $view( '2025-26' ) ),
+		// Each year opens the school's media coverage report (there is no photo
+		// gallery). Texts as in the design (the year labels and descriptions do
+		// not match; see OPEN-QUESTIONS.md).
+		$coverage = $this->media_coverage();
+		$gallery  = array(
+			array( 'Memorable moments from the 2022–23 academic year.', $coverage['2022–23'] ),
+			array( 'A glimpse into school life and memorable moments from 2023–24.', $coverage['2023–24'] ),
+			array( 'Explore moments from classrooms, activities, events and celebrations from 2024–25.', $coverage['2024–25'] ),
 		);
 
 		// Achievements and gallery: one card per school year, each with a "View" button.
@@ -2225,18 +2171,13 @@ final class Seed_Command {
 
 	/**
 	 * News & Events page: hero, SEPS Chronicle, ADEK calendar, media
-	 * gallery (→ Photo Gallery by year), media coverage and the latest
-	 * stories (→ Love for the UAE). Its sub-pages are seeded by the
-	 * all-news, love-for-uae, reports and gallery steps.
+	 * gallery and media coverage (the school's coverage reports), and the
+	 * latest stories (→ Love for the UAE). Its sub-pages are seeded by the
+	 * love-for-uae and reports steps.
 	 */
 	private function seed_news_events(): void {
 		$coverage = $this->media_coverage();
-		$gallery  = (string) get_permalink( $this->pages['photo-gallery'] );
-		$year     = fn( string $label ): array => array(
-			'url'    => add_query_arg( 'school-year', str_replace( '–', '-', $label ), $gallery ) . '#albums',
-			'title'  => 'View',
-			'target' => '',
-		);
+		$year     = static fn( string $label ): array => $coverage[ $label ];
 		$cards    = fn( array $rows ): array => array_map(
 			fn( array $row ): array => array(
 				'image' => $this->photo( $row[0] ),
@@ -2253,8 +2194,8 @@ final class Seed_Command {
 				'title'         => 'Where SEPS Comes to Life',
 				'text'          => 'Stay connected with the latest news, events and stories from Sunrise English Private School, from academic activities and student achievements to celebrations, competitions and community initiatives.',
 				'note'          => '',
-				'button'        => $this->link( 'all-news', 'View News' ),
-				'button_2'      => $this->link( 'photo-gallery', 'Explore News' ),
+				'button'        => $this->section_link( 'news-events', 'love-for-uae', 'View News' ),
+				'button_2'      => $this->section_link( 'news-events', 'media-coverage', 'Explore News' ),
 				'image'         => $this->photo( 'news-events-hero.jpg' ),
 				'image_focus'   => 'center',
 				'decor'         => 'none',
@@ -2307,7 +2248,7 @@ final class Seed_Command {
 				'image_height'  => 'large',
 				'panel'         => 0,
 				'panel_title'   => '',
-				// Each year opens its albums on the Photo Gallery page.
+				// Each year opens the school's media coverage report.
 				'cards'         => $cards(
 					array(
 						array( 'news-events-gallery-1.jpg', '2022–23', 'Memorable moments from the 2022–23 academic year.', $year( '2022–23' ) ),
@@ -2356,35 +2297,6 @@ final class Seed_Command {
 		);
 
 		update_field( 'field_seps_page_sections', $sections, $this->pages['news-events'] );
-	}
-
-	/**
-	 * All News (the posts page, a sub-page of News & Events): its hero. The
-	 * category tabs, featured story and grid come from the posts.
-	 */
-	private function seed_all_news(): void {
-		update_field(
-			'field_seps_page_sections',
-			array(
-				array(
-					'acf_fc_layout' => 'page_hero',
-					'title'         => 'All News',
-					'text'          => 'The latest stories, achievements and events from across Sunrise English Private School.',
-					'note'          => '',
-					'button'        => null,
-					'button_2'      => null,
-					'image'         => $this->photo( 'news-events-hero.jpg' ),
-					'image_focus'   => 'center',
-					'decor'         => 'none',
-				),
-			),
-			$this->pages['all-news']
-		);
-
-		// Sidebar box beside every news article (Site Settings → News articles).
-		update_field( 'field_seps_settings_article_cta_title', 'Admissions Open 2027–28', 'option' );
-		update_field( 'field_seps_settings_article_cta_text', 'Give your child a strong start at SEPS, from KG to Grade XII.', 'option' );
-		update_field( 'field_seps_settings_article_cta_button', $this->link( 'register-now', 'Register Now' ), 'option' );
 	}
 
 	/**
@@ -2556,85 +2468,6 @@ final class Seed_Command {
 	}
 
 	/**
-	 * Photo Gallery page (sub-page of News & Events) and demo albums. The
-	 * photos are placeholders reused from other pages.
-	 */
-	private function seed_gallery(): void {
-		if ( ! post_type_exists( 'seps_album' ) ) {
-			WP_CLI::warning( 'The Photo Albums post type is missing: update and activate the SEPS Core plugin.' );
-			return;
-		}
-
-		update_field(
-			'field_seps_page_sections',
-			array(
-				array(
-					'acf_fc_layout' => 'page_hero',
-					'title'         => 'Photo Gallery',
-					'text'          => 'Moments from classrooms, celebrations, sports and everyday life at SEPS.',
-					'note'          => '',
-					'button'        => null,
-					'button_2'      => null,
-					'image'         => $this->photo( 'news-events-gallery-2.jpg' ),
-					'image_focus'   => 'center',
-					'decor'         => 'none',
-				),
-				array(
-					'acf_fc_layout' => 'albums',
-					'heading'       => '',
-					'per_page'      => 8,
-					'anchor'        => '',
-				),
-			),
-			$this->pages['photo-gallery']
-		);
-
-		$years = array();
-		foreach ( array( '2022–23', '2023–24', '2024–25', '2025–26', '2026–27' ) as $name ) {
-			$slug           = str_replace( '–', '-', $name );
-			$term           = term_exists( $slug, 'seps_school_year' ) ?: wp_insert_term( $name, 'seps_school_year', array( 'slug' => $slug ) );
-			$years[ $name ] = is_array( $term ) ? (int) $term['term_id'] : 0;
-		}
-
-		$photos = array( 'facility-1.jpg', 'facility-2.jpg', 'facility-3.jpg', 'facility-4.jpg', 'facility-5.jpg', 'facility-6.jpg', 'student-life-hero.jpg', 'student-life-council-1.jpg', 'student-life-council-2.jpg', 'student-life-council-3.jpg', 'student-life-council-4.jpg' );
-		$ids    = array_map( fn( string $file ): int => $this->photo( $file ), $photos );
-
-		// Key, title, date, school year, cover, description.
-		$albums = array(
-			array( 'album-national-day-2026', 'UAE National Day 2026', '20261130', '2026–27', 'about-primary.jpg', 'Photos from our National Day celebrations on 30 November 2026: performances, traditional dress and student artwork.' ),
-			array( 'album-green-week-2026', 'Green Week', '20261112', '2026–27', 'program-primary.jpg', 'Planting drives and eco-friendly projects across the campus.' ),
-			array( 'album-flag-day-2026', 'Flag Day Assembly', '20261103', '2026–27', 'nav-feature-student-life.jpg', 'The whole school gathered to raise the flag and honour the UAE.' ),
-			array( 'album-tolerance-day-2026', 'International Day of Tolerance', '20261116', '2026–27', 'news-4.jpg', 'Celebrating the many cultures that make up the SEPS family.' ),
-			array( 'album-kg-graduation-2026', 'KG Graduation', '20260615', '2025–26', 'news-flag-day.jpg', 'Our youngest graduates celebrate the end of kindergarten.' ),
-			array( 'album-arts-crafts-2026', 'Arts & Crafts Showcase', '20260420', '2025–26', 'nav-feature-news.jpg', 'Paintings, crafts and models from every grade.' ),
-			array( 'album-sports-day-2026', 'Sports Day', '20260218', '2025–26', 'about-secondary.jpg', 'Track, field and team events on Sports Day.' ),
-			array( 'album-science-exhibition-2026', 'Annual Science Exhibition', '20260128', '2025–26', 'nav-feature-admissions.jpg', 'Young scientists present their models and experiments.' ),
-			array( 'album-gcc-exhibition-2024', 'GCC Exhibition', '20241120', '2024–25', 'facility-4.jpg', 'Students showcase the culture and heritage of GCC countries.' ),
-			array( 'album-national-day-2023', 'UAE National Day 2023', '20231130', '2023–24', 'facility-6.jpg', 'How SEPS celebrated the 52nd UAE National Day.' ),
-			array( 'album-flag-day-2022', 'Flag Day 2022', '20221103', '2022–23', 'student-life-hero.jpg', 'Our Flag Day assembly in 2022.' ),
-		);
-
-		foreach ( $albums as [ $key, $title, $date, $year, $cover, $text ] ) {
-			$id = $this->post(
-				'seps_album',
-				$key,
-				array(
-					'post_title'   => $title,
-					'post_excerpt' => $text,
-					'post_date'    => wp_date( 'Y-m-d H:i:s', (int) strtotime( $date ) ),
-				)
-			);
-
-			set_post_thumbnail( $id, $this->photo( $cover ) );
-			wp_set_object_terms( $id, array( $years[ $year ] ), 'seps_school_year' );
-			update_field( 'field_seps_album_date', $date, $id );
-			update_field( 'field_seps_album_photos', $ids, $id );
-		}
-
-		flush_rewrite_rules( false );
-	}
-
-	/**
 	 * Thank-you pages, opened by the forms after sending (see form_settings()).
 	 */
 	private function seed_confirmations(): void {
@@ -2669,7 +2502,7 @@ final class Seed_Command {
 				'steps_heading' => '',
 				'steps'         => array(),
 				'button'        => $home,
-				'button_2'      => $this->link( 'all-news', 'Read Latest News' ),
+				'button_2'      => $this->link( 'news-events', 'Read Latest News' ),
 			),
 			'application-submitted'  => array(
 				'heading'       => 'Application received',
@@ -3980,7 +3813,7 @@ HTML;
 				'anchor'        => 'facilities',
 				'heading'       => 'Spaces That Inspire Learning',
 				'intro'         => 'Our learning environment brings together dedicated academic facilities, creative spaces and opportunities for students to explore, experiment and stay active.',
-				'button'        => $this->link( 'photo-gallery', 'View Gallery' ),
+				'button'        => $this->section_link( 'student-life', 'media-gallery', 'View Gallery' ),
 				'items'         => $this->facility_items(),
 				'note_title'    => self::CLINIC[0],
 				'note_text'     => self::CLINIC[1],

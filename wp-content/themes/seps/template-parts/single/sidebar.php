@@ -22,8 +22,9 @@ $seps_latest = new WP_Query(
 		'no_found_rows'       => true,
 	)
 );
-$seps_cats   = seps_news_categories();
-$seps_page   = (int) get_option( 'page_for_posts' );
+// Category links only exist with a news list (posts page with category tabs).
+$seps_cats   = seps_news_has_archives() ? seps_news_categories() : array();
+$seps_page   = seps_news_page_id();
 $seps_title  = trim( (string) seps_option( 'article_cta_title' ) );
 $seps_text   = trim( (string) seps_option( 'article_cta_text' ) );
 ?>

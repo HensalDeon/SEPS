@@ -47,7 +47,7 @@ The post types live in a plugin so that content survives a future theme change.
 **Updating an existing site to the December 2026 design** (dropdowns, new sections and pages) without touching testimonials, FAQs, staff or the Careers page:
 
 ```bash
-wp seps seed --only=pages,reading,settings,posts,menus,home,about,academics,admissions,student-life,news-events,all-news,reports,love-for-uae,gallery,contact,resources,registration,careers-application,legal,confirmations
+wp seps seed --only=pages,reading,settings,posts,menus,home,about,leader-pages,academics,admissions,student-life,news-events,reports,love-for-uae,contact,resources,registration,careers-application,legal,confirmations
 ```
 
 Buttons and cards link to the school's real documents. The CBSE disclosure PDFs ship with the plugin (`seps-core/demo/documents`). The other documents (policies, achievements, handbook, reports, blogs, forms, about 200 MB) are **downloaded from seps-auh.com** into the Media Library the first time the `menus`, `about`, `admissions`, `student-life`, `news-events`, `reports`, `love-for-uae` and `resources` steps run. These steps need an internet connection and take a few minutes the first time. If a download fails, the seeder warns and links to the file on seps-auh.com instead.
@@ -79,7 +79,7 @@ Everything on the home page is editable. Nothing is hard-coded in templates.
 | Logo | Appearance → Customize → Site Identity |
 | School name / "Abu Dhabi" line | Settings → General (Site Title / Tagline) |
 | Email, phone, address, social links, header CTA, footer heading, subscribe text, footer photo, copyright | **Site Settings** (sidebar) |
-| Header navigation and dropdowns | Appearance → Menus → *Header: Primary navigation*. Three levels: a page (top), column headings under it (custom links with URL `#`) and the links under each heading. A link's grey second line is its **Description** (enable it under *Screen Options*). Links set to open in a new tab get a ↗. Each top-level item has a **Dropdown feature card** (photo, heading, text, button and its colour) in its menu item settings. |
+| Header navigation and dropdowns | Appearance → Menus → *Header: Primary navigation* (the school's current menu: Home, About Us, Academics, CBSE, Admission, News and Events, Career, Contact). Put a page's dropdown links directly under it, in order: they flow into up to three columns (four links per column). A link placed under another link shows indented (↳), e.g. *Parents Council Framework* under *SEPS Parent School Contract*. A link's grey second line is its **Description** (enable it under *Screen Options*). Links to other websites set to open in a new tab get a ↗. Each top-level item has a **Dropdown feature card** (photo, heading, text, button and its colour) in its menu item settings; leave the heading empty for no card. |
 | Top bar links | Appearance → Menus → *Header: Top bar links* |
 | Footer columns | Appearance → Menus → *Footer: Column 1/2/3*. **The menu name is the column heading.** |
 | Privacy / Terms links | Appearance → Menus → *Footer: Legal links* |
@@ -91,8 +91,7 @@ Everything on the home page is editable. Nothing is hard-coded in templates.
 | FAQs | **FAQs** (sidebar). Ordered by *Order*; can be hand-picked per page. |
 | Forms (Contact, Register Now, Careers Application) | **Contact → Contact Forms** → *Contact page enquiry*, *Registration form*, *Careers application* (Contact Form 7). *Form* tab: fields and dropdown options (keep the theme's markup and classes). *Mail* tab: who receives enquiries (To, Cc, Bcc via *Additional headers*), the email subject and text; *Mail (2)* can send parents an automatic reply. *Messages* tab: the texts shown after sending. The form shown on a page is picked in its Form section (*Compact* with a photo, or *Full width* for long forms in steps). |
 | Form submissions | **Flamingo → Inbound Messages** keeps a copy of every submission (requires the Flamingo plugin). Uploaded CVs and cover letters are attached to the email only; Flamingo does not keep files. |
-| News | Posts, in categories (Academics, Events, National Identity, Sports, Community, Kindergarten, Library). **All News** (News & Events → All News) is the posts page: category tabs, the featured story (the newest *sticky* post, or else the newest post) and the grid. Articles show a sidebar; its navy box is edited in **Site Settings → News articles**. |
-| Photo albums | **Photo Albums** (sidebar): title, description (Excerpt), cover (Featured image), Date, Photos and School year. Listed on News & Events → Photo Gallery with a tab per school year (name "2026–27", slug "2026-27"). Photos open full screen. |
+| News | Posts, in categories (Academics, Events, National Identity, Sports, Community, Kindergarten, Library). The newest appear on Home (Latest News) and News & Events; each opens the article page. There is no list of all news (removed in the design): "View All News" and the article breadcrumb lead to the page chosen in **Site Settings → News articles → News page** (News & Events), where the sidebar box is also edited. |
 | Announcement bar (Home) | Pages → Home → *Announcement* tab: text, link and the *Show this section* toggle. Visitors can close it; a changed text or link shows again. |
 | Principal’s / Vice Principal’s full message | Pages → About → *Principal’s Message* / *Vice Principal’s Message* (a Page Hero and a Text section). The *Read Full Profile* buttons on Home (Principal / Vice Principal tabs) and About (their sections) link here. |
 | Thank-you pages | Pages → *Registration Submitted*, *Enquiry Sent*, *Application Submitted* (a Confirmation section). Each form opens its page after sending, set in Contact → Contact Forms → form → **Additional Settings**: `seps_redirect: /registration-submitted/`. The Registration form also has `seps_reference: SEPS`, which gives every registration a reference number (e.g. SEPS-2027-00042) shown on the page and in both emails. |
@@ -126,7 +125,7 @@ composer lint
 
 Every page except Home is built from **Page Sections** (`inc/scf/fields-page-sections.php`). Each section type is a template in `template-parts/sections/` that receives its data as `$args`, the same contract the home page uses.
 
-News & Events is the WordPress posts page: `home.php` renders its sections on page 1, then the paginated list of all posts (`#all-news`). Later pages, category archives and search show the list only (`template-parts/post-list.php`).
+News & Events is a normal section-builder page; there is no posts page (Settings → Reading → Posts page is empty). Articles use `single.php`. If a posts page is set again, `home.php` shows its sections, then category tabs, the featured (sticky) story and the paginated list of posts (`template-parts/post-list.php`); category archives and search use the same list.
 
 To add a section type for a new design:
 

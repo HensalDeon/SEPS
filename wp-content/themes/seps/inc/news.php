@@ -29,6 +29,24 @@ function seps_news_categories(): array {
 }
 
 /**
+ * The page that lists the news ("View All News", article breadcrumb): the
+ * posts page if there is one, otherwise Site Settings → News page.
+ */
+function seps_news_page_id(): int {
+	$page = (int) get_option( 'page_for_posts' );
+
+	return $page ? $page : absint( seps_option( 'news_page' ) );
+}
+
+/**
+ * Whether category archives are part of the site (a posts page with
+ * category tabs exists), so category chips can link to them.
+ */
+function seps_news_has_archives(): bool {
+	return (int) get_option( 'page_for_posts' ) > 0;
+}
+
+/**
  * A post's main category (first non-default one), for its chip.
  *
  * @param int $post_id Post ID.

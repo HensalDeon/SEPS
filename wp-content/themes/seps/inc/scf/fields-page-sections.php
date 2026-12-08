@@ -50,7 +50,6 @@ function page_section_templates(): array {
 		'text'            => 'text',
 		'alumni'          => 'alumni',
 		'photo_grid'      => 'photo-grid',
-		'albums'          => 'albums',
 		'confirmation'    => 'confirmation',
 		'profile'         => 'profile',
 		'leader_message'  => 'principal',
@@ -1418,32 +1417,6 @@ function page_section_layouts(): array {
 							'5' => '5',
 						),
 						'default_value' => '5',
-					)
-				),
-			)
-		),
-
-		'layout_seps_ps_albums'     => $layout(
-			'albums',
-			__( 'Photo albums (by school year)', 'seps' ),
-			array(
-				field(
-					'ps_albums',
-					'heading',
-					'text',
-					__( 'Heading (optional)', 'seps' ),
-					array( 'instructions' => __( 'Lists the albums from Photo Albums, with a tab per school year. Albums link back to the page that has this section.', 'seps' ) )
-				),
-				field(
-					'ps_albums',
-					'per_page',
-					'number',
-					__( 'Albums per page', 'seps' ),
-					array(
-						'default_value' => 8,
-						'min'           => 4,
-						'max'           => 48,
-						'step'          => 4,
 					)
 				),
 			)

@@ -60,7 +60,7 @@ $seps_related = new WP_Query(
 		'no_found_rows'       => true,
 	)
 );
-$seps_page    = (int) get_option( 'page_for_posts' );
+$seps_page    = seps_news_page_id();
 ?>
 <section class="related-news" aria-labelledby="seps-related-news">
 	<div class="container">

@@ -152,8 +152,8 @@ Items raised while building the updated Figma (dropdowns, Content Audit addition
 | 67 | **Clinic licence year:** the design says 2025–26, the school's file is named 2026–27. | "Clinic Licence 2025–26" | _Pending_ |
 | 68 | **Arts at SEPS:** what should each card's *View* open? There is no arts gallery on the current site. Real photos are also needed. | No buttons; placeholder photos | _Pending_ |
 | 69 | **Media Coverage 2025–26:** no document exists yet. | Card without a button | _Pending_ |
-| 70 | **Media Gallery cards** (Student Life, News & Events) now open the Photo Gallery for that school year (they used to open the media coverage Word files, which now have their own section). OK? | Photo Gallery by year | _Pending_ |
-| 71 | **Photo albums:** the design's albums use placeholder photos. Can we get real albums (photos, date, year)? | 11 demo albums, 11 photos each | _Pending_ |
+| 70 | **Media Gallery cards** (Student Life, News & Events) now open the Photo Gallery for that school year (they used to open the media coverage Word files, which now have their own section). OK? | Photo Gallery by year | Superseded (8 Dec): the Photo Gallery was removed from the design; the Media Gallery cards open the media coverage reports again |
+| 71 | **Photo albums:** the design's albums use placeholder photos. Can we get real albums (photos, date, year)? | 11 demo albums, 11 photos each | Superseded (8 Dec): the Photo Gallery and albums were removed from the design |
 | 72 | **Registration form:** the design removes *Previous School Country* and *Previous School Grade*. Confirm they are no longer needed. | Removed, as in the design | _Pending_ |
 | 73 | **Registration copy to parents:** the thank-you page says "We have sent a copy to your email". The form now emails a copy to the father's and mother's addresses (Mail (2)). OK, and should it also go to the guardian? | Father + mother | _Pending_ |
 | 74 | **Guardian as main member:** should the father's and mother's details stay required? | Still required (as in the design) | _Pending_ |
@@ -162,4 +162,7 @@ Items raised while building the updated Figma (dropdowns, Content Audit addition
 | 77 | **Paraphrased text:** please check the School Profile, Alumni, Clinic and Vice Principal profile text (the design's own notes ask for a client check). | Design text | _Pending_ |
 | 78 | **Privacy Policy / Terms:** the design shows a short 6-clause text (it mentions analytics cookies, which the site doesn't use). We kept the fuller draft with the design's layout. OK? | Fuller draft, design layout | _Pending_ |
 | 79 | **"Register Now ↗"** in the dropdowns: the design marks it as external. Should it go to the ETH registration portal (see #57) instead of the site's own form? | The site's Register Now page | _Pending_ |
+| 80 | **Student Portal:** the updated design's footer lists *Student Portal* again, but the TL asked to hide it (#56). Show it? | Hidden (TL decision #56) | _Pending_ |
+| 81 | **Career – Academic / Non Academic:** both menu items open the Careers page's roles section (one section covers both). OK, or should they open the application form with the job type chosen? | Careers → roles | _Pending_ |
+| 82 | **School Timing** (Admission menu) opens Contact → contact details (office and school hours). OK? | Contact → hours | _Pending_ |
 

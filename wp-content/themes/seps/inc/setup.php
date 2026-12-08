@@ -38,7 +38,7 @@ function setup(): void {
 		array(
 			'primary'        => __( 'Header: Primary navigation', 'seps' ),
 			'utility'        => __( 'Header: Top bar links', 'seps' ),
-			'footer_campus'  => __( 'Footer: Column 1 (Explore Our Campus)', 'seps' ),
+			'footer_campus'  => __( 'Footer: Column 1 (About Us)', 'seps' ),
 			'footer_quick'   => __( 'Footer: Column 2 (Quick Links)', 'seps' ),
 			'footer_portals' => __( 'Footer: Column 3 (SEPS Portals)', 'seps' ),
 			'legal'          => __( 'Footer: Legal links', 'seps' ),

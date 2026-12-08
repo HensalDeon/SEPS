@@ -1,7 +1,7 @@
 <?php
 /**
  * Plugin Name:       SEPS Core
- * Description:       Content model for the SEPS website: Testimonials, FAQs, Staff and Photo Albums post types, their fields, and the `wp seps seed` demo-content command. Kept separate from the theme so content survives a redesign.
+ * Description:       Content model for the SEPS website: Testimonials, FAQs and Staff post types, their fields, and the `wp seps seed` demo-content command. Kept separate from the theme so content survives a redesign.
  * Version:           1.0.0
  * Requires at least: 6.5
  * Requires PHP:      8.1
