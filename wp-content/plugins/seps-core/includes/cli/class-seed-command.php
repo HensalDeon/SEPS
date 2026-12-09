@@ -75,6 +75,12 @@ final class Seed_Command {
 	);
 
 	/**
+	 * Online registration (ETH Digital Campus): every "Register Now" and
+	 * "Apply Now" button opens it. The site has no registration form.
+	 */
+	private const REGISTRATION_URL = 'https://seps.ethdigitalcampus.com/RegistrationPortal?dbConnVar=SEPS';
+
+	/**
 	 * "School Clinic" strip under the facilities photos (Home, Resources).
 	 */
 	private const CLINIC = array(
@@ -118,7 +124,7 @@ final class Seed_Command {
 		'home'         => 'Home page sections',
 		'staff'        => 'Staff',
 		'about'        => 'About page',
-		'leader-pages' => 'Principal’s and Vice Principal’s message pages',
+		'leader-pages' => 'About Our Principal / Vice Principal pages',
 		'academics'    => 'Academics page',
 		'admissions'   => 'Admissions page',
 		'student-life' => 'Student Life page',
@@ -128,7 +134,6 @@ final class Seed_Command {
 		'contact'      => 'Contact page',
 		'careers'      => 'Careers page',
 		'resources'    => 'Resources page',
-		'registration' => 'Register Now page (registration form)',
 		'careers-application' => 'Careers Application page (application form)',
 		'legal'        => 'Privacy Policy and Terms & Conditions pages',
 		'confirmations' => 'Thank-you pages after sending a form',
@@ -147,7 +152,7 @@ final class Seed_Command {
 	 * pages, reading, settings, testimonials, faqs, posts, menus (after
 	 * posts), home, staff, about, academics, admissions, student-life,
 	 * leader-pages, news-events, reports, love-for-uae, contact, careers,
-	 * resources, registration, careers-application, legal, confirmations.
+	 * resources, careers-application, legal, confirmations.
 	 *
 	 * ## EXAMPLES
 	 *
@@ -159,7 +164,7 @@ final class Seed_Command {
 	 *
 	 *     # Existing site: the December 2026 design update (dropdown menus,
 	 *     # new sections and pages), keeping testimonials, FAQs, staff and Careers.
-	 *     wp seps seed --only=pages,reading,settings,posts,menus,home,about,academics,admissions,student-life,news-events,reports,love-for-uae,contact,resources,registration,careers-application,legal,confirmations
+	 *     wp seps seed --only=pages,reading,settings,posts,menus,home,about,academics,admissions,student-life,news-events,reports,love-for-uae,contact,resources,careers-application,legal,confirmations
 	 *
 	 * @param array<int,string>    $args       Positional arguments (unused).
 	 * @param array<string,string> $assoc_args Associative arguments.
@@ -212,7 +217,6 @@ final class Seed_Command {
 			'contact'      => fn() => $this->seed_contact(),
 			'careers'      => fn() => $this->seed_careers(),
 			'resources'    => fn() => $this->seed_resources(),
-			'registration' => fn() => $this->seed_registration(),
 			'careers-application' => fn() => $this->seed_careers_application(),
 			'legal'        => fn() => $this->seed_legal(),
 			'confirmations' => fn() => $this->seed_confirmations(),
@@ -261,7 +265,6 @@ final class Seed_Command {
 			'student-life'   => 'Student Life',
 			'news-events'    => 'News & Events',
 			'contact'        => 'Contact',
-			'register-now'   => 'Register Now',
 			'resources'      => 'Resources',
 			'careers'        => 'Careers',
 			'careers-application' => 'Careers Application',
@@ -272,10 +275,11 @@ final class Seed_Command {
 			'love-for-uae'   => array( 'Love for the UAE', 'news-events' ),
 			'reports'        => array( 'Activity Reports', 'news-events' ),
 			// Sub-pages of About: the full messages ("Read Full Profile").
-			'principals-message'      => array( 'Principal’s Message', 'about' ),
-			'vice-principals-message' => array( 'Vice Principal’s Message', 'about' ),
-			// Thank-you pages (not in menus; hidden from search engines).
-			'registration-submitted' => 'Registration Submitted',
+			'principals-message'      => array( 'About Our Principal', 'about' ),
+			'vice-principals-message' => array( 'About Our Vice Principal', 'about' ),
+			// Thank-you pages (not in menus; hidden from search engines). Register
+			// Now and its thank-you page were removed: registration happens on
+			// the school's online portal (self::REGISTRATION_URL).
 			'enquiry-sent'           => 'Enquiry Sent',
 			'application-submitted'  => 'Application Submitted',
 		);
@@ -308,6 +312,15 @@ final class Seed_Command {
 				wp_trash_post( $id );
 				WP_CLI::log( sprintf( '  Moved obsolete page to Trash: %s', get_the_title( $id ) ) );
 			}
+		}
+
+		// The registration form from earlier seeds (registration moved to the
+		// online portal). Its Flamingo messages are kept.
+		$registration = $this->find( 'wpcf7_contact_form', 'registration' );
+		if ( $registration ) {
+			wp_delete_post( $registration, true );
+			delete_option( 'seps_reference_seq' );
+			WP_CLI::log( '  Deleted the Registration form (Contact Form 7): registration is on the online portal now.' );
 		}
 
 		// Demo photo albums from earlier seeds (the Photo Gallery was removed).
@@ -437,7 +450,7 @@ final class Seed_Command {
 					array( 'page' => 'news-events', 'title' => 'News and Events' ),
 					array( 'page' => 'careers', 'title' => 'Career' ),
 					$page( 'contact' ),
-					$page( 'register-now' ),
+					$this->register_link( 'Register Now' ),
 				),
 			),
 			'footer_portals' => array(
@@ -478,8 +491,9 @@ final class Seed_Command {
 	/**
 	 * Header navigation: the school's current menu, item for item (design:
 	 * "Nav (live menu)"). Home and Contact are plain links; the others open a
-	 * dropdown of links (with a description line) and, for four of them, a
-	 * photo card. A link under a link shows indented.
+	 * dropdown of links (with a description line), sorted under small
+	 * headings where the design has them, and, for four of them, a photo
+	 * card. A link under a link shows indented.
 	 *
 	 * @return array<int,array<string,mixed>>
 	 */
@@ -501,6 +515,14 @@ final class Seed_Command {
 		);
 		$pdf     = fn( string $path, string $name, string $title ): string => $this->school_file( $path, $title, $name );
 		$story   = $this->find( 'post', 'news-featured' );
+		// A small heading (URL "#") over its links; $stack keeps it in the
+		// column of the heading above instead of starting a new column.
+		$heading = static fn( string $title, array $children, bool $stack = false ): array => array(
+			'title'    => $title,
+			'url'      => '#',
+			'children' => $children,
+			'fields'   => array( 'stack' => $stack ? 1 : 0 ),
+		);
 
 		return array(
 			array( 'page' => 'home' ),
@@ -509,37 +531,58 @@ final class Seed_Command {
 				'title'    => 'About Us',
 				'feature'  => $feature( 'nav-feature-about.jpg', 'Established 1988', 'Nearly four decades of CBSE education in Abu Dhabi.', $this->link( 'about', 'About SEPS' ) ),
 				'children' => array(
-					$item( 'School Profile', $at( 'about', 'school-profile' ), 'Our history since 1988 and who we serve' ),
-					$item( 'Vision and Mission', $at( 'about', 'vision-mission' ), 'What we stand for and where we are heading' ),
-					$item( 'School Vision 2025-2030', $pdf( '2026/01/SCHOOL-VISION-2-3.pdf', 'school-vision-2025-2030.pdf', 'School Vision 2025–2030' ), 'Our five-year plan (PDF)', true ),
-					$item( 'Chairman’s Message', $at( 'about', 'chairman' ), 'A message from our Chairman' ),
-					$item( 'About Our Principal', $at( 'principals-message' ), 'Dr. Thakur S. Mulchandani' ),
-					$item( 'About Our Vice Principal', $at( 'vice-principals-message' ), 'Mr. Thomas Francis' ),
-					$item( 'Senior Leadership Team', $at( 'about', 'leadership' ), 'The people who lead SEPS' ),
-					$item( 'Student Council', $at( 'student-life', 'student-council' ), 'Elected cabinet and council of ministers' ),
-					$item( 'Core Values and Code of Conduct', $at( 'about', 'code-of-conduct' ), 'The values and behaviour we expect' ),
-					$item( 'Policies', $at( 'resources', 'policies' ), 'All school policies' ),
-					$item( 'Annual Report 2024-2025', $pdf( '2026/02/Annual-Report-24-25-FINAL.pdf', 'annual-report-2024-25.pdf', 'Annual Report 2024–25' ), 'Our year in review (PDF)', true ),
-					$item( 'School Inspection Report', $at( 'resources', 'inspection-report' ), 'ADEK Irtiqa’a 2024/25' ),
-					$item(
-						'SEPS Parent School Contract',
-						$pdf( '2026/06/SEPS-Parent-School-Contract-.pdf', 'seps-parent-school-contract.pdf', 'SEPS Parent-School Contract' ),
-						'Parent–school agreement (PDF)',
-						true,
+					$heading(
+						'About SEPS',
 						array(
-							$item( 'Parents Council Framework 2026-27', $pdf( '2026/06/FRAMEWORK-FOR-THE-ESTABLISHMENT-OF-THE-PARENTS-COUNCIL-ACADEMIC-YEAR-2026-2027.pdf', 'parents-council-framework-2026-27.pdf', 'Framework for the Parents’ Council 2026–2027' ), 'Establishment of the Parents Council (PDF)', true ),
+							$item( 'School Profile', $at( 'about', 'school-profile' ), 'Our history since 1988 and who we serve' ),
+							$item( 'Vision and Mission', $at( 'about', 'vision-mission' ), 'What we stand for and where we are heading' ),
+							$item( 'Core Values and Code of Conduct', $at( 'about', 'code-of-conduct' ), 'The values and behaviour we expect' ),
+							$item( 'Chairman’s Message', $at( 'about', 'chairman' ), 'A message from our Chairman' ),
+							$item( 'About Our Principal', $at( 'principals-message' ), 'Dr. Thakur S. Mulchandani' ),
+							$item( 'About Our Vice Principal', $at( 'vice-principals-message' ), 'Mr. Thomas Francis' ),
+							$item( 'Senior Leadership Team', $at( 'about', 'leadership' ), 'The people who lead SEPS' ),
 						)
 					),
-					$item( 'Parent Handbook', $pdf( '2025/01/Parent-Handbook.pdf', 'parent-handbook.pdf', 'Parent Handbook' ), 'Everything parents need to know (PDF)', true ),
-					$item( 'Alumni', $at( 'student-life', 'alumni' ), 'Stay connected with SEPS' ),
+					$heading(
+						'Student Life',
+						array(
+							$item( 'Student Council', $at( 'student-life', 'student-council' ), 'Elected cabinet and council of ministers' ),
+							$item( 'Alumni', $at( 'student-life', 'alumni' ), 'Stay connected with SEPS' ),
+						)
+					),
+					$heading(
+						'Resources',
+						array(
+							$item( 'Policies', $at( 'resources', 'policies' ), 'All school policies' ),
+							$item( 'School Inspection Report', $at( 'resources', 'inspection-report' ), 'ADEK Irtiqa’a 2024/25' ),
+						),
+						true
+					),
+					$heading(
+						'Documents (PDF)',
+						array(
+							$item( 'School Vision 2025-2030', $pdf( '2026/01/SCHOOL-VISION-2-3.pdf', 'school-vision-2025-2030.pdf', 'School Vision 2025–2030' ), 'Our five-year plan (PDF)', true ),
+							$item( 'Annual Report 2024-2025', $pdf( '2026/02/Annual-Report-24-25-FINAL.pdf', 'annual-report-2024-25.pdf', 'Annual Report 2024–25' ), 'Our year in review (PDF)', true ),
+							$item(
+								'SEPS Parent School Contract',
+								$pdf( '2026/06/SEPS-Parent-School-Contract-.pdf', 'seps-parent-school-contract.pdf', 'SEPS Parent-School Contract' ),
+								'Parent–school agreement (PDF)',
+								true,
+								array(
+									$item( 'Parents Council Framework 2026-27', $pdf( '2026/06/FRAMEWORK-FOR-THE-ESTABLISHMENT-OF-THE-PARENTS-COUNCIL-ACADEMIC-YEAR-2026-2027.pdf', 'parents-council-framework-2026-27.pdf', 'Framework for the Parents’ Council 2026–2027' ), 'Establishment of the Parents Council (PDF)', true ),
+								)
+							),
+							$item( 'Parent Handbook', $pdf( '2025/01/Parent-Handbook.pdf', 'parent-handbook.pdf', 'Parent Handbook' ), 'Everything parents need to know (PDF)', true ),
+						)
+					),
 				),
 			),
 			array(
 				'page'     => 'academics',
 				'feature'  => $feature( 'nav-feature-academics.jpg', 'CBSE Affiliated', 'A strong academic foundation from KG I to Grade XII.', $this->link( 'academics', 'Explore Academics' ) ),
 				'children' => array(
-					$item( 'Class Timing', $at( 'academics', 'timings' ), 'Daily schedule for each section' ),
 					$item( 'Curriculum', $at( 'academics', 'curriculum' ), 'CBSE from KG to Grade XII' ),
+					$item( 'Class Timing', $at( 'academics', 'timings' ), 'Daily schedule for each section' ),
 					$item( 'Subjects Offered', $at( 'academics', 'courses' ), 'Subjects and streams by grade' ),
 					$item( 'Rules and Regulation', $at( 'resources', 'school-rules' ), 'School rules and exam guidelines' ),
 				),
@@ -555,16 +598,25 @@ final class Seed_Command {
 			array(
 				'page'     => 'admissions',
 				'title'    => 'Admission',
-				'feature'  => $feature( 'nav-feature-admissions.jpg', 'Admissions Open 2027–28', 'Registrations are open for KG to Grade XI.', $this->link( 'register-now', 'Register Now' ), 'yellow' ),
+				'feature'  => $feature( 'nav-feature-admissions.jpg', 'Admissions Open 2027–28', 'Registrations are open for KG to Grade XI.', $this->register_link( 'Register Now' ), 'yellow' ),
 				'children' => array(
-					$item( 'CBSE Registration and Board Exam Fee Details', $pdf( '2026/09/CBSE-REGISTRATION-AND-BOARD-EXAM-FEE-DETAILS-2-1-1.pdf', 'cbse-registration-board-exam-fees.pdf', 'CBSE Registration and Board Exam Fee Details' ), 'Board exam fee details (PDF)', true ),
-					$item( 'Registration and Admission Timelines 2027-2028', $pdf( '2026/11/REGISTRATION-AND-ADMISSION-TIMELINES-2027-1-1.pdf', 'registration-admission-timelines-2027-28.pdf', 'Registration and Admission Timelines 2027–2028' ), 'Key dates for the new year (PDF)', true ),
-					$item( 'Admission Process', $at( 'admissions', 'admission-process' ), 'Steps, age criteria and documents' ),
-					$item( 'School Timing', $at( 'contact', 'contact-details' ), 'School hours and visiting time' ),
-					$item( 'Transport', $at( 'admissions', 'transport' ), 'Bus routes and transport fees' ),
-					$item( 'Fee Structure', $at( 'admissions', 'fee-structure' ), 'Tuition fees by grade' ),
-					$item( 'Uniform', $at( 'admissions', 'uniform' ), 'Uniform guide for boys and girls' ),
-					$item( 'Withdrawals', $at( 'admissions', 'withdrawals' ), 'Leaving SEPS and transfer certificates' ),
+					$heading(
+						'Admissions',
+						array(
+							$item( 'Admission Process', $at( 'admissions', 'admission-process' ), 'Steps, age criteria and documents' ),
+							$item( 'Fee Structure', $at( 'admissions', 'fee-structure' ), 'Tuition fees by grade' ),
+							$item( 'Transport', $at( 'admissions', 'transport' ), 'Bus routes and transport fees' ),
+							$item( 'Uniform', $at( 'admissions', 'uniform' ), 'Uniform guide for boys and girls' ),
+							$item( 'Withdrawals', $at( 'admissions', 'withdrawals' ), 'Leaving SEPS and transfer certificates' ),
+						)
+					),
+					$heading(
+						'Documents (PDF)',
+						array(
+							$item( 'CBSE Registration & Exam Fee Details', $pdf( '2026/09/CBSE-REGISTRATION-AND-BOARD-EXAM-FEE-DETAILS-2-1-1.pdf', 'cbse-registration-board-exam-fees.pdf', 'CBSE Registration and Board Exam Fee Details' ), 'Board exam fee details (PDF)', true ),
+							$item( 'Admission Timelines 2027-2028', $pdf( '2026/11/REGISTRATION-AND-ADMISSION-TIMELINES-2027-1-1.pdf', 'registration-admission-timelines-2027-28.pdf', 'Registration and Admission Timelines 2027–2028' ), 'Key dates for the new year (PDF)', true ),
+						)
+					),
 				),
 			),
 			array(
@@ -581,13 +633,35 @@ final class Seed_Command {
 					)
 				),
 				'children' => array(
-					$item( 'ADEK School Calendar', $pdf( '2026/10/ADEK-School-Calendar-Indian-SUNRISE-ENGLISH-PRIVATE-SCHOOL-L.L.C-O.P.C-9120-2026-2027-.pdf', 'adek-school-calendar-2026-27.pdf', 'ADEK School Calendar 2026–27' ), 'Key dates for 2026–27 (PDF)', true ),
-					$item( 'SEPS – Chronicle', $pdf( '2026/01/The-sunrise-Chronicle.pdf', 'sunrise-chronicle.pdf', 'The Sunrise Chronicle' ), 'Our school newsletter (PDF)', true ),
-					$item( 'Achievements', $at( 'student-life', 'achievements' ), 'Student and teacher achievements' ),
-					$item( 'Media coverage', $at( 'news-events', 'media-coverage' ), 'SEPS in the news' ),
-					$item( 'National Identity Activities', $at( 'reports' ), 'National Day, Flag Day and more' ),
-					$item( 'Blog-Love For UAE', $at( 'love-for-uae' ), 'Student stories, poems and artwork' ),
-					$item( 'Facebook Page', 'https://www.facebook.com/sepsauh/', 'Follow us on Facebook', true ),
+					$heading(
+						'News and Events',
+						array(
+							$item( 'Media coverage', $at( 'news-events', 'media-coverage' ), 'SEPS in the news' ),
+							$item( 'Activity Reports', $at( 'reports' ), 'National Day, Flag Day and more' ),
+							$item( 'Blog-Love For UAE', $at( 'love-for-uae' ), 'Student stories, poems and artwork' ),
+						)
+					),
+					$heading(
+						'Student Life',
+						array(
+							$item( 'Achievements', $at( 'student-life', 'achievements' ), 'Student and teacher achievements' ),
+						),
+						true
+					),
+					$heading(
+						'Documents (PDF)',
+						array(
+							$item( 'ADEK School Calendar', $pdf( '2026/10/ADEK-School-Calendar-Indian-SUNRISE-ENGLISH-PRIVATE-SCHOOL-L.L.C-O.P.C-9120-2026-2027-.pdf', 'adek-school-calendar-2026-27.pdf', 'ADEK School Calendar 2026–27' ), 'Key dates for 2026–27 (PDF)', true ),
+							$item( 'SEPS – Chronicle', $pdf( '2026/01/The-sunrise-Chronicle.pdf', 'sunrise-chronicle.pdf', 'The Sunrise Chronicle' ), 'Our school newsletter (PDF)', true ),
+						)
+					),
+					$heading(
+						'Follow Us',
+						array(
+							$item( 'Facebook Page', 'https://www.facebook.com/sepsauh/', 'Follow us on Facebook', true ),
+						),
+						true
+					),
 				),
 			),
 			array(
@@ -628,7 +702,7 @@ final class Seed_Command {
 					'url'     => 'https://www.youtube.com/channel/UCfLTdr7uO4GoMqRRN5mSoww',
 				),
 			),
-			'header_button'     => $this->link( 'register-now', 'Register Now' ),
+			'header_button'     => $this->register_link( 'Register Now' ),
 			'footer_heading'    => 'Sunrise English Private School, Abu Dhabi',
 			'newsletter_text'   => 'Stay connected with SEPS. Subscribe for school updates, news and important announcements.',
 			'newsletter_button' => $this->link( 'contact', 'Subscribe Now' ),
@@ -647,7 +721,7 @@ final class Seed_Command {
 		update_field( 'field_seps_settings_news_page', $this->pages['news-events'], 'option' );
 		update_field( 'field_seps_settings_article_cta_title', 'Admissions Open 2027–28', 'option' );
 		update_field( 'field_seps_settings_article_cta_text', 'Give your child a strong start at SEPS, from KG to Grade XII.', 'option' );
-		update_field( 'field_seps_settings_article_cta_button', $this->link( 'register-now', 'Register Now' ), 'option' );
+		update_field( 'field_seps_settings_article_cta_button', $this->register_link( 'Register Now' ), 'option' );
 	}
 
 	/**
@@ -851,12 +925,12 @@ final class Seed_Command {
 			'field_seps_front_announcement',
 			array(
 				'enabled' => 1,
-				'text'    => 'Admissions for 2027–2028 are now open.',
+				'text'    => 'Registration and Admission Timelines for 2027–2028 are now available.',
 				'link'    => $this->section_link( 'admissions', 'registrations', 'View Admission Timelines' ),
 			),
 			$front
 		);
-		$apply = $this->link( 'register-now', 'Apply Now' );
+		$apply = $this->register_link( 'Apply Now' );
 
 		$sections = array(
 			'hero'         => array(
@@ -894,7 +968,7 @@ final class Seed_Command {
 					array(
 						'image'  => $this->image( 'program-kindergarten.jpg', 'Kindergarten children playing with building blocks' ),
 						'title'  => 'Kindergarten',
-						'text'   => 'A nurturing start to learning through English, Mathematics, Understanding the World, creative activities, music and games.',
+						'text'   => 'A nurturing start to learning through English, Mathematics, Understanding the World, Islamic Studies, Moral Science, Arabic and Games.',
 						'button' => $apply,
 						'label'  => 'KG I–II',
 					),
@@ -920,8 +994,9 @@ final class Seed_Command {
 				'text'       => 'From the early years to Grade XII, SEPS offers a supportive environment where students learn, explore their interests and grow with confidence.',
 				'button'     => $this->link( 'student-life', 'Explore Student Life' ),
 				'image'      => $this->image( 'student-life.jpg', 'Student smiling at his desk during class' ),
-				'stat_value' => '75%+',
-				'stat_text'  => '127 Grade 12 students and 167 Grade 10 students achieved aggregate scores of 75% or above in the 2024 CBSE Board Examinations.',
+				// The "75%+" results card was removed in the design.
+				'stat_value' => '',
+				'stat_text'  => '',
 			),
 			'principal'    => array_merge( array( 'enabled' => 1 ), $this->leaders()['principal'] ),
 			'vice_principal' => array_merge( array( 'enabled' => 1 ), $this->leaders()['vice_principal'] ),
@@ -967,8 +1042,10 @@ final class Seed_Command {
 				'image'   => $this->image( 'faq.jpg', 'Two students listening attentively in class' ),
 				'items'   => array(),
 			),
+			// "Latest News & Media Corner" was removed in the design (turn it
+			// back on: edit the Home page → News tab → Show this section).
 			'news'         => array(
-				'enabled'  => 1,
+				'enabled'  => 0,
 				'heading'  => 'Latest News & Media Corner',
 				'category' => '',
 			),
@@ -1007,79 +1084,88 @@ final class Seed_Command {
 	}
 
 	/**
-	 * Full message pages (sub-pages of About), laid out like the Privacy
-	 * Policy: photo hero, then the text. Text from seps-auh.com/about-our-principal
+	 * Full message pages (sub-pages of About; design "Full Profile Our
+	 * Principal / Vice Principal"): photo hero, then the message as a letter
+	 * with a highlighted quote. Text from seps-auh.com/about-our-principal
 	 * and seps-auh.com/about-our-vice-principal.
 	 */
 	private function seed_leader_pages(): void {
 		$paras = static fn( array $items ): string => '<p>' . implode( '</p><p>', $items ) . '</p>';
-		$page  = fn( string $key, string $title, string $text, int $image, string $content ): bool => (bool) update_field(
+		$page  = fn( string $key, array $hero, array $letter ): bool => (bool) update_field(
 			'field_seps_page_sections',
 			array(
-				array(
-					'acf_fc_layout'  => 'page_hero',
-					'title'          => $title,
-					'text'           => $text,
-					'note'           => '',
-					'button'         => null,
-					'button_2'       => null,
-					'image'          => $image,
-					'image_focus'    => 'upper',
-					'layout'         => 'standard',
-					'decor'          => 'none',
-					'decor_position' => 'auto',
+				array_merge(
+					array(
+						'acf_fc_layout'  => 'page_hero',
+						'note'           => '',
+						'button'         => null,
+						'button_2'       => null,
+						'image_focus'    => 'upper',
+						'layout'         => 'standard',
+						'decor'          => 'none',
+						'decor_position' => 'auto',
+					),
+					$hero
 				),
-				array(
-					'acf_fc_layout' => 'text',
-					'heading'       => '',
-					'note'          => '',
-					'toc'           => 0,
-					'content'       => $content,
-					'box_heading'   => '',
-					'box_text'      => '',
-				),
+				array_merge( array( 'acf_fc_layout' => 'letter' ), $letter ),
 			),
 			$this->pages[ $key ]
 		);
 
 		$page(
 			'principals-message',
-			'Principal’s Message',
-			'Dr. Thakur S. Mulchandani, School Director & Principal, Sunrise English Private School',
-			$this->image( 'principal.jpg', 'Dr. Thakur S. Mulchandani at his desk' ),
-			'<h2>Warm Greetings from Sunrise English Private School</h2>' . $paras(
-				array(
-					'To begin with, let me quote the words of Henry David Thoreau, who said “I learned this, at least, by my experiment; that if one advances confidently in the direction of his dreams, and endeavors to live the life which he has imagined, he will meet with a success unexpected in common hours.” In Sunrise School this is what we instill in the hearts and minds of children. We encourage each one of them to dream; weave and interlace beautiful patterns of dreams and aspiration that would undoubtedly meet with success.',
-					'Undeniably, dreams are closely associated with success and are like anchors that hold us on the path of success. When you dream something, especially your goal, you find yourself closer to your aim, and thus you strive for it even harder.',
-					'Apparently in this un-paralleled educational institution, we encourage our children to dream, aspire and strive to seek triumph. Thus we embark each one of them on the vehicle of education and steer them through a cheerful and pleasant journey of teaching and learning. All throughout the expedition, we guide and pastor them with tender care and affection until they disembark at their destination of accomplishment.',
-					'Nevertheless to mention, teaching and learning and churning out academic results are not only our dictum. In addition to encouraging our students to reach their academic potential, we also inculcate in them the virtues of sustainability, morality, and values. We continuously encourage students to develop the values and abilities they need to live meaningful lives as both individuals and members of the global community. To do this, we offer a supportive environment and help them hone their talents using a customized strategy combining the two educational schemas viz. scholastic and co-scholastic.',
-					'Our pedagogical realm offers a cherishing and reassuring environment that supports each student’s personal development. By flawlessly and impeccably integrating technology into the curriculum, we augment this by offering learners enough exposure to the 21st century competencies of communication, critical thinking, and problem-solving skill. Furthermore, the holistic curriculum at Sunrise English Private School incorporates service to society, life skills instruction, experiential learning, and value-based education. The extremely competent faculty makes a conscious effort to give every student the opportunity to excel and achieve their fullest potential. The instructional strategies used at SEPS are well-researched and specifically designed to accommodate the needs of our learners.',
-					'With the ultimate aim of scaling the ladder of excellence, we move hand in hand with our parents, whose constructive partnership and support is an inevitable ingredient that goes in accomplishing an all-round holistic education. We are very grateful to our parents for their sincere involvement and support in all the accomplishments of the school.',
-					'Indisputably it has to be mentioned, without a collaborative cooperation between the school and home, offering an all-inclusive education for our students would remain an unreachable chase after the wind; worthless and futile. For this reason, the entire community at Sunrise thanks each and every parent and our well-wishers for helping us steal the march over many other educational institutions and continue maintaining our mark of distinction. Consequently, this uniqueness makes us focused and enables us to stay tuned as one of the leading pioneers imparting knowledge and kindling the torch of wisdom in the hearts of the progeny.',
-					'Significantly I would like to delve deep into the need of respecting a child’s inborn trait of curiosity and inquiry. We can’t always know what’s behind a child’s question. But if we let a child know we respect the question, we’re letting that child know that we respect him and that would be a powerful way to inspire him and to make him feel that he is cared. This should be a cardinal virtue of each and every teacher and the basic tenet that makes him a quintessence to his students. At SEPS this proactive involvement is well maintained. Each crew of Sunrise School realize the fact that they leave behind them a trail of footprints in the sands of time; tracks that would obviously inspire and motivate their students. This no doubt would groom each and every student with a cutting edge to thrive in a world beckoning them with its infinite and unending opportunities.',
-					'Extracurricular activities are viewed as an important component of a well-rounded education because they give students the chance to apply their academic knowledge in a practical setting and serve as a means of reinforcing classroom lessons. Co-curricular activities are planned and carried out at Sunrise School in a way that enables the children to discover their hidden abilities, increase their self-confidence, channel their energy productively, and enable them to imbue positivity in their attitude and personality.',
-					'Celebration of various festivals, the commemoration of significant events and national holiday days in schools imprint religious tolerance, respect for those who practice other faiths, awareness of various political and social issues, and a deeper understanding of Indian culture and our illustrious past. In short, our pupils are instilled with a sense of cohesion, consensus and harmony. Our students will not only brighten their future but also contribute to a better world by having an enlightened mind, a kind heart, and a strong character.',
-					'Explicitly may I connect with the words of Henry David Thoreau, who said, “Confident dreaming and endeavoring is a vital constituent to achieve success.” As the Principal of this unmatched educational institution and a forerunner in the field of facilitating the posterity, I appeal each student to dream; ignite your dreams and set colors to them; weave plumes to your dreams and entwine them with your diligence and commitment. Dare to live the life you have dreamed for, go forward and make your dreams come true.',
-					'With these words let me take leave thanking you all once again and wishing each and every one the very best in all your ventures.',
-					'Thanks and Regards,<br><strong>Dr. Thakur S. Mulchandani</strong><br>School Director/Principal, Sunrise English Private School L.L.C O.P.C, Abu Dhabi, UAE<br>Founder President, UAE Sahodaya Schools Complex',
-				)
+			array(
+				'title' => 'About Our Principal',
+				'text'  => 'Dr. Thakur S. Mulchandani, School Director & Principal of Sunrise English Private School, Abu Dhabi, and Founder President of the UAE Sahodaya Schools Complex.',
+				'image' => $this->image( 'principal.jpg', 'Dr. Thakur S. Mulchandani at his desk' ),
+			),
+			array(
+				'kicker'  => 'Principal’s Message',
+				'heading' => 'Warm Greetings from Sunrise English Private School',
+				'quote'   => 'Confident dreaming and endeavoring is a vital constituent to achieve success.',
+				'content' => $paras(
+					array(
+						'To begin with, let me quote the words of Henry David Thoreau, who said “I learned this, at least, by my experiment; that if one advances confidently in the direction of his dreams, and endeavors to live the life which he has imagined, he will meet with a success unexpected in common hours.”',
+						'In Sunrise School this is what we instill in the hearts and minds of children. We encourage each one of them to dream; weave and interlace beautiful patterns of dreams and aspiration that would undoubtedly meet with success. Undeniably, dreams are closely associated with success and are like anchors that hold us on the path of success. When you dream something, especially your goal, you find yourself closer to your aim, and thus you strive for it even harder.',
+						'Apparently in this un-paralleled educational institution, we encourage our children to dream, aspire and strive to seek triumph. Thus we embark each one of them on the vehicle of education and steer them through a cheerful and pleasant journey of teaching and learning. All throughout the expedition, we guide and pastor them with tender care and affection until they disembark at their destination of accomplishment.',
+						'Nevertheless to mention, teaching and learning and churning out academic results are not only our dictum. In addition to encouraging our students to reach their academic potential, we also inculcate in them the virtues of sustainability, morality, and values. We continuously encourage students to develop the values and abilities they need to live meaningful lives as both individuals and members of the global community. To do this, we offer a supportive environment and help them hone their talents using a customized strategy combining the two educational schemas viz. scholastic and co-scholastic. Our pedagogical realm offers a cherishing and reassuring environment that supports each student’s personal development. By flawlessly and impeccably integrating technology into the curriculum, we augment this by offering learners enough exposure to the 21st century competencies of communication, critical thinking, and problem-solving skill.',
+						'Furthermore, the holistic curriculum at Sunrise English Private School incorporates service to society, life skills instruction, experiential learning, and value-based education. The extremely competent faculty makes a conscious effort to give every student the opportunity to excel and achieve their fullest potential. The instructional strategies used at SEPS are well-researched and specifically designed to accommodate the needs of our learners. With the ultimate aim of scaling the ladder of excellence, we move hand in hand with our parents, whose constructive partnership and support is an inevitable ingredient that goes in accomplishing an all-round holistic education.',
+						'We are very grateful to our parents for their sincere involvement and support in all the accomplishments of the school. Indisputably it has to be mentioned, without a collaborative cooperation between the school and home, offering an all-inclusive education for our students would remain an unreachable chase after the wind; worthless and futile. For this reason, the entire community at Sunrise thanks each and every parent and our well-wishers for helping us steal the march over many other educational institutions and continue maintaining our mark of distinction. Consequently, this uniqueness makes us focused and enables us to stay tuned as one of the leading pioneers imparting knowledge and kindling the torch of wisdom in the hearts of the progeny.',
+						'Significantly I would like to delve deep into the need of respecting a child’s inborn trait of curiosity and inquiry. We can’t always know what’s behind a child’s question. But if we let a child know we respect the question, we’re letting that child know that we respect him and that would be a powerful way to inspire him and to make him feel that he is cared. This should be a cardinal virtue of each and every teacher and the basic tenet that makes him a quintessence to his students. At SEPS this proactive involvement is well maintained.',
+						'Each crew of Sunrise School realize the fact that they leave behind them a trail of footprints in the sands of time; tracks that would obviously inspire and motivate their students. This no doubt would groom each and every student with a cutting edge to thrive in a world beckoning them with its infinite and unending opportunities. Extracurricular activities are viewed as an important component of a well-rounded education because they give students the chance to apply their academic knowledge in a practical setting and serve as a means of reinforcing classroom lessons. Co-curricular activities are planned and carried out at Sunrise School in a way that enables the children to discover their hidden abilities, increase their self-confidence, channel their energy productively, and enable them to imbue positivity in their attitude and personality.',
+						'Celebration of various festivals, the commemoration of significant events and national holiday days in schools imprint religious tolerance, respect for those who practice other faiths, awareness of various political and social issues, and a deeper understanding of Indian culture and our illustrious past. In short, our pupils are instilled with a sense of cohesion, consensus and harmony. Our students will not only brighten their future but also contribute to a better world by having an enlightened mind, a kind heart, and a strong character.',
+						'Explicitly may I connect with the words of Henry David Thoreau, who said, “Confident dreaming and endeavoring is a vital constituent to achieve success.” As the Principal of this unmatched educational institution and a forerunner in the field of facilitating the posterity, I appeal each student to dream; ignite your dreams and set colors to them; weave plumes to your dreams and entwine them with your diligence and commitment. Dare to live the life you have dreamed for, go forward and make your dreams come true. With these words let me take leave thanking you all once again and wishing each and every one the very best in all your ventures.',
+					)
+				),
+				'closing' => 'Thanks and Regards,',
+				'name'    => 'Dr. Thakur S. Mulchandani',
+				'role'    => "School Director/Principal, Sunrise English Private School L.L.C O.P.C, Abu Dhabi, UAE\nFounder President, UAE Sahodaya Schools Complex",
 			)
 		);
 
 		$page(
 			'vice-principals-message',
-			'Vice Principal’s Message',
-			'Mr. Thomas Francis, MA, M.Ed, Vice Principal, Sunrise English Private School',
-			$this->image( 'staff-vice-principal.jpg', 'Mr. Thomas Francis, Vice Principal' ),
-			'<h2>Warm Greetings from Sunrise English Private School</h2>' . $paras(
-				array(
-					'Thomas Francis is an accomplished educationist with over 17 years of experience in the field of education.',
-					'He began his career in Bangalore, where he worked across multiple curricula and gained extensive experience in academic and administrative practices. He later served as Academic Coordinator at Bhavans Public School, Doha, Qatar, for five years, contributing significantly to curriculum planning, assessment strategies, and school improvement initiatives.',
-					'In 2020, he joined Bhavans Al Saad Indian School, Al Ain, where he has been serving as Vice Principal for the past five years. In this role, he has been responsible for academic leadership, teacher development, student welfare, and fostering a culture of discipline and excellence across the school.',
-					'Thomas Francis is recognized for his dedication, professionalism, and passion for education, with a proven record of building effective school systems, promoting inclusive practices, and ensuring holistic student development.',
-					'He is supported by his spouse, Liza Thomas, Editor at TMG Magazines, Sharjah, and is blessed with two children—an elder son studying in Grade 9 and a 3 year old daughter.',
-					'<strong>Mr. Thomas Francis</strong>, MA, M.Ed<br>Vice Principal, Sunrise English Private School',
-				)
+			array(
+				'title' => 'About Our Vice Principal',
+				'text'  => 'Mr. Thomas Francis, MA, M.Ed, Vice Principal of Sunrise English Private School, Abu Dhabi.',
+				'image' => $this->image( 'staff-vice-principal.jpg', 'Mr. Thomas Francis, Vice Principal' ),
+			),
+			array(
+				'kicker'  => 'About Our Vice Principal',
+				'heading' => 'Warm Greetings from Sunrise English Private School',
+				'quote'   => 'Building effective school systems and ensuring every student’s holistic development.',
+				'content' => $paras(
+					array(
+						'Thomas Francis is an accomplished educationist with over 17 years of experience in the field of education.',
+						'He began his career in Bangalore, where he worked across multiple curricula and gained extensive experience in academic and administrative practices. He later served as Academic Coordinator at Bhavans Public School, Doha, Qatar, for five years, contributing significantly to curriculum planning, assessment strategies, and school improvement initiatives.',
+						'In 2020, he joined Bhavans Al Saad Indian School, Al Ain, where he has been serving as Vice Principal for the past five years. In this role, he has been responsible for academic leadership, teacher development, student welfare, and fostering a culture of discipline and excellence across the school.',
+						'Thomas Francis is recognized for his dedication, professionalism, and passion for education, with a proven record of building effective school systems, promoting inclusive practices, and ensuring holistic student development.',
+						'He is supported by his spouse, Liza Thomas, Editor at TMG Magazines, Sharjah, and is blessed with two children—an elder son studying in Grade 9 and a 3 year old daughter.',
+					)
+				),
+				'closing' => '',
+				'name'    => 'Mr. Thomas Francis, MA, M.Ed',
+				'role'    => 'Vice Principal, Sunrise English Private School',
 			)
 		);
 	}
@@ -1185,7 +1271,7 @@ final class Seed_Command {
 			'acf_fc_layout' => 'page_hero',
 			'title'         => $title,
 			'text'          => $text,
-			'button'        => $this->link( 'register-now', 'Apply Now' ),
+			'button'        => $this->register_link( 'Apply Now' ),
 			'image'         => $this->image( 'about-hero.jpg', 'Young students drawing at their desks' ),
 		);
 
@@ -1682,7 +1768,7 @@ final class Seed_Command {
 	 * withdrawals and admissions FAQs (FAQ posts in the "Admissions" topic).
 	 */
 	private function seed_admissions(): void {
-		$register = $this->link( 'register-now', 'Apply Now' );
+		$register = $this->register_link( 'Apply Now' );
 		$link     = static fn( string $title, string $url = '#' ): array => array(
 			'url'    => $url,
 			'title'  => $title,
@@ -2177,7 +2263,6 @@ final class Seed_Command {
 	 */
 	private function seed_news_events(): void {
 		$coverage = $this->media_coverage();
-		$year     = static fn( string $label ): array => $coverage[ $label ];
 		$cards    = fn( array $rows ): array => array_map(
 			fn( array $row ): array => array(
 				'image' => $this->photo( $row[0] ),
@@ -2194,8 +2279,8 @@ final class Seed_Command {
 				'title'         => 'Where SEPS Comes to Life',
 				'text'          => 'Stay connected with the latest news, events and stories from Sunrise English Private School, from academic activities and student achievements to celebrations, competitions and community initiatives.',
 				'note'          => '',
-				'button'        => $this->section_link( 'news-events', 'love-for-uae', 'View News' ),
-				'button_2'      => $this->section_link( 'news-events', 'media-coverage', 'Explore News' ),
+				'button'        => null,
+				'button_2'      => null,
 				'image'         => $this->photo( 'news-events-hero.jpg' ),
 				'image_focus'   => 'center',
 				'decor'         => 'none',
@@ -2239,32 +2324,8 @@ final class Seed_Command {
 			array(
 				'acf_fc_layout' => 'card_list',
 				'background'    => 'navy',
-				'heading'       => 'Media Gallery',
-				'intro'         => '<p>Every school year brings moments worth remembering. Explore our gallery of classrooms, celebrations, activities and everyday experiences that make life at SEPS memorable.</p>',
-				'signature'     => '',
-				'button'        => null,
-				'display'       => 'grid',
-				'columns'       => '3',
-				'image_height'  => 'large',
-				'panel'         => 0,
-				'panel_title'   => '',
-				// Each year opens the school's media coverage report.
-				'cards'         => $cards(
-					array(
-						array( 'news-events-gallery-1.jpg', '2022–23', 'Memorable moments from the 2022–23 academic year.', $year( '2022–23' ) ),
-						array( 'news-events-gallery-2.jpg', '2023–24', 'A glimpse into school life and memorable moments from 2023–24.', $year( '2023–24' ) ),
-						array( 'news-events-gallery-3.jpg', '2024–25', 'Explore moments from classrooms, activities, events and celebrations from 2024–25.', $year( '2024–25' ) ),
-					)
-				),
-				'image'         => 0,
-				'decor'         => 'halves',
-				'anchor'        => 'media-gallery',
-			),
-			array(
-				'acf_fc_layout' => 'card_list',
-				'background'    => 'navy',
 				'heading'       => 'Media Coverage',
-				'intro'         => '<p>SEPS in the news. Browse newspaper features, TV segments and online articles about our students, events and achievements.</p>',
+				'intro'         => '<p>SEPS in the news. Browse media coverage by academic year.</p>',
 				'signature'     => '',
 				'button'        => null,
 				'display'       => 'grid',
@@ -2272,12 +2333,12 @@ final class Seed_Command {
 				'image_height'  => 'large',
 				'panel'         => 0,
 				'panel_title'   => '',
-				// Placeholder photos (design). No 2025–26 report has been published yet.
+				// Placeholder photos (design). Each year opens the school's report.
 				'cards'         => $cards(
 					array(
-						array( 'news-events-gallery-1.jpg', '2025–26', 'Press and media coverage of SEPS from the 2025–26 academic year.', null ),
-						array( 'news-events-gallery-2.jpg', '2024–25', 'Press and media coverage of SEPS from the 2024–25 academic year.', $coverage['2024–25'] ),
-						array( 'news-events-gallery-3.jpg', '2023–24', 'Press and media coverage of SEPS from the 2023–24 academic year.', $coverage['2023–24'] ),
+						array( 'news-events-gallery-1.jpg', '2024–25', 'Press and media coverage of SEPS from the 2024–25 academic year.', $coverage['2024–25'] ),
+						array( 'news-events-gallery-2.jpg', '2023–24', 'Press and media coverage of SEPS from the 2023–24 academic year.', $coverage['2023–24'] ),
+						array( 'news-events-gallery-3.jpg', '2022–23', 'Press and media coverage of SEPS from the 2022–23 academic year.', $coverage['2022–23'] ),
 					)
 				),
 				'image'         => 0,
@@ -2291,6 +2352,20 @@ final class Seed_Command {
 				'button'        => $this->link( 'love-for-uae', 'View Blogs' ),
 				'category'      => 0,
 				'count'         => 3,
+				// Three student blogs (design); each opens its PDF.
+				'items'         => array_map(
+					fn( array $blog ): array => array(
+						'image' => $this->photo( $blog[2] ),
+						'title' => 'Love for UAE – ' . $blog[0],
+						'text'  => 'A student blog written for the SEPS Love for UAE campaign.',
+						'link'  => array_merge( $this->love_blog_link( $blog[1], 'Love for UAE – ' . $blog[0] ), array( 'title' => 'Read More' ) ),
+					),
+					array(
+						array( 'Adityanandan Biju, 11-A', '2024/12/Adityanandan-Biju-11-A-UAE-blog.pdf', 'nav-feature-admissions.jpg' ),
+						array( 'Kripa, 7H', '2024/12/LOVE-FOR-UAE-BLOG-BY-KRIPA-7H-1.pdf', 'nav-feature-news.jpg' ),
+						array( 'Darsh M, 4C', '2024/12/ILOVEUAE-DarshM-4C-1.pdf', 'news-4.jpg' ),
+					)
+				),
 				'image'         => $this->image( 'news-events-uae.jpg', 'Student presenting her work while a classmate raises a hand' ),
 				'anchor'        => 'love-for-uae',
 			),
@@ -2347,12 +2422,8 @@ final class Seed_Command {
 					'title'         => "Activity\nReports",
 					'text'          => 'Read reports on the events, trips and national occasions our students take part in, from National Day and Flag Day to exhibitions and community programmes.',
 					'note'          => '',
-					'button'        => array(
-						'url'    => '#reports',
-						'title'  => 'View Reports',
-						'target' => '',
-					),
-					'button_2'      => $this->school_link( 'Annual Report', '2026/02/Annual-Report-24-25-FINAL.pdf', 'annual-report-2024-25.pdf', 'Annual Report 2024–25' ),
+					'button'        => null,
+					'button_2'      => null,
 					'image'         => $this->photo( 'news-events-hero.jpg' ),
 					'image_focus'   => 'center',
 					'decor'         => 'none',
@@ -2361,7 +2432,7 @@ final class Seed_Command {
 					'acf_fc_layout' => 'card_list',
 					'background'    => 'white',
 					'heading'       => 'All Reports',
-					'intro'         => '<p>Each report covers what happened, who took part and what students learned. Select a report to open the full PDF.</p>',
+					'intro'         => '<p>Reports on National Identity activities at SEPS. Select a report to view it as a PDF.</p>',
 					'signature'     => '',
 					'button'        => null,
 					'display'       => 'grid',
@@ -2407,7 +2478,7 @@ final class Seed_Command {
 				'image' => 0,
 				'title' => $b[0],
 				'text'  => $b[1],
-				'link'  => $this->school_link( 'Read Blog', $b[2], 'love-for-uae-' . sanitize_file_name( strtolower( basename( $b[2] ) ) ), $b[0] . ' – ' . $b[1] ),
+				'link'  => array_merge( $this->love_blog_link( $b[2], $b[0] . ' – ' . $b[1] ), array( 'title' => 'Read Blog' ) ),
 			),
 			$blogs
 		);
@@ -2420,16 +2491,8 @@ final class Seed_Command {
 					'title'         => "Love for\nthe UAE",
 					'text'          => 'Stories, poems, artwork and reflections from SEPS students celebrating the country they call home, its culture, heritage and values.',
 					'note'          => '',
-					'button'        => array(
-						'url'    => '#student-blogs',
-						'title'  => 'Read the Blogs',
-						'target' => '',
-					),
-					'button_2'      => array(
-						'url'    => '#gallery',
-						'title'  => 'View Gallery',
-						'target' => '',
-					),
+					'button'        => null,
+					'button_2'      => null,
 					'image'         => $this->photo( 'love-uae-hero.jpg' ),
 					'image_focus'   => 'center',
 					'decor'         => 'none',
@@ -2438,7 +2501,7 @@ final class Seed_Command {
 					'acf_fc_layout' => 'card_list',
 					'background'    => 'white',
 					'heading'       => 'Student Blogs',
-					'intro'         => '<p>Written by students across every grade for the Love for UAE campaign. Select a blog to read it in full.</p>',
+					'intro'         => '<p>Written by SEPS students for the Love for UAE campaign. Select a blog to read it in full.</p>',
 					'signature'     => '',
 					'button'        => null,
 					'display'       => 'grid',
@@ -2468,6 +2531,17 @@ final class Seed_Command {
 	}
 
 	/**
+	 * A Love for UAE blog PDF (from seps-auh.com), imported once.
+	 *
+	 * @param string $path  Path under wp-content/uploads on seps-auh.com.
+	 * @param string $title Media Library title (first import only).
+	 * @return array{url:string,title:string,target:string}
+	 */
+	private function love_blog_link( string $path, string $title = '' ): array {
+		return $this->school_link( '', $path, 'love-for-uae-' . sanitize_file_name( strtolower( basename( $path ) ) ), '' !== $title ? $title : 'Love for UAE blog' );
+	}
+
+	/**
 	 * Thank-you pages, opened by the forms after sending (see form_settings()).
 	 */
 	private function seed_confirmations(): void {
@@ -2482,20 +2556,6 @@ final class Seed_Command {
 		);
 
 		$pages = array(
-			'registration-submitted' => array(
-				'heading'       => 'Registration submitted',
-				'text'          => 'Thank you for registering with Sunrise English Private School. Your reference number is {reference}. We have sent a copy to your email.',
-				'steps_heading' => 'What happens next',
-				'steps'         => $steps(
-					array(
-						'Our admissions team reviews your registration within 3 working days.',
-						'We contact you to book an entrance assessment, if your child’s grade needs one.',
-						'You receive the admission decision and next steps by email.',
-					)
-				),
-				'button'        => $home,
-				'button_2'      => $this->section_link( 'admissions', 'admission-process', 'View Admission Process' ),
-			),
 			'enquiry-sent'           => array(
 				'heading'       => 'Thank you, we’ve received your enquiry',
 				'text'          => 'A member of our team will get back to you within 1–2 working days. For urgent questions, call us on {phone}.',
@@ -2673,37 +2733,6 @@ final class Seed_Command {
 	}
 
 	/**
-	 * Register Now page: hero and the registration form (Contact Form 7).
-	 */
-	private function seed_registration(): void {
-		$sections = array(
-			array(
-				'acf_fc_layout'  => 'page_hero',
-				'title'          => 'Register Your Child at SEPS',
-				'text'           => 'Begin your child’s journey with Sunrise English Private School. Complete the registration form below and our admissions team will contact you with the next steps.',
-				'note'           => '',
-				'button'         => null,
-				'button_2'       => null,
-				'image'          => $this->image( 'contact-hero.jpg', 'Child writing in a workbook at a wooden desk' ),
-				'image_focus'    => 'center',
-				'layout'         => 'wide',
-				'decor'          => 'flower',
-				'decor_position' => 'auto',
-			),
-			array(
-				'acf_fc_layout' => 'contact_form',
-				'layout'        => 'full',
-				'heading'       => 'Registration Form',
-				'intro'         => '<p>Fields marked <span class="enquiry__req">*</span> are required. Already have an account? <a href="https://seps.ethdigitalcampus.com/RegistrationPortal/forms/Utility/Login.jsp?dbConnVar=SEPS" target="_blank" rel="noopener noreferrer"><strong>Sign In</strong></a></p>',
-				'form'          => $this->registration_form(),
-				'image'         => 0,
-			),
-		);
-
-		update_field( 'field_seps_page_sections', $sections, $this->pages['register-now'] );
-	}
-
-	/**
 	 * Careers Application page: hero and the job application form (Contact
 	 * Form 7, with CV and cover letter uploads).
 	 */
@@ -2773,7 +2802,7 @@ final class Seed_Command {
 		);
 
 		$privacy = <<<HTML
-<p>Sunrise English Private School (“SEPS”, “the school”, “we”, “us”) respects your privacy. This policy explains what personal information we collect through this website, how we use and protect it, and the rights you have. It applies to information collected through this website, including the contact, registration and job application forms.</p>
+<p>Sunrise English Private School (“SEPS”, “the school”, “we”, “us”) respects your privacy. This policy explains what personal information we collect through this website, how we use and protect it, and the rights you have. It applies to information collected through this website, including the contact, newsletter and job application forms.</p>
 <p>We handle personal information in line with the UAE Personal Data Protection Law (Federal Decree-Law No. 45 of 2021) and the requirements of the Abu Dhabi Department of Education and Knowledge (ADEK).</p>
 
 <h2>1. Who we are</h2>
@@ -2959,315 +2988,6 @@ HTML;
 				'spam'         => 'Sorry, something went wrong and your enquiry was not sent. Please try again, or email us directly.',
 			),
 			$this->form_settings( 'enquiry-sent' )
-		);
-	}
-
-	/**
-	 * Create or update the registration form (Register Now page).
-	 *
-	 * @return int Form ID, or 0 when Contact Form 7 is not active.
-	 */
-	private function registration_form(): int {
-		$req    = '<span class="enquiry__req" aria-hidden="true">*</span>';
-		$text   = static fn( string $name, string $placeholder, bool $required = false, string $type = 'text', string $extra = '' ): string => sprintf(
-			'[%1$s%2$s %3$s id:reg-%3$s class:enquiry__control%4$s placeholder "%5$s"]',
-			$type,
-			$required ? '*' : '',
-			$name,
-			$extra ? ' ' . $extra : '',
-			$placeholder
-		);
-		$date   = static fn( string $name, bool $required = false ): string => sprintf( '[date%1$s %2$s id:reg-%2$s class:enquiry__control]', $required ? '*' : '', $name );
-		$select = fn( string $name, string $placeholder, array $options, bool $required = false ): string => sprintf(
-			'[select%1$s %2$s id:reg-%2$s class:enquiry__control class:enquiry__select first_as_label "%3$s" %4$s]',
-			$required ? '*' : '',
-			$name,
-			$placeholder,
-			$this->form_options( $options )
-		);
-		$radio  = fn( string $name, array $options ): string => sprintf( '[radio %1$s use_label_element %2$s]', $name, $this->form_options( $options ) );
-		$f      = fn( string $label, string $tag, string $name, bool $required = false, string $class = '' ): string => $this->form_field( $label . ( $required ? ' ' . $req : '' ), $tag, 'reg-' . $name, $class );
-		$choice = fn( string $label, string $tag ): string => $this->form_choice( $label . ' ' . $req, $tag );
-
-		$grades   = array_merge( array( 'KG 1', 'KG 2' ), array_map( static fn( int $n ): string => 'Grade ' . $n, range( 1, 12 ) ) );
-		$genders  = array( 'Male', 'Female' );
-		$yes_no   = array( 'Yes', 'No' );
-		$religion = array( 'Islam', 'Christianity', 'Hinduism', 'Buddhism', 'Sikhism', 'Jainism', 'Judaism', 'Other' );
-		$blood    = array( 'A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-' );
-		$areas    = array( 'Mussafah', 'Shabiya', 'Mohammed Bin Zayed City', 'Khalifa City', 'Baniyas', 'Al Shamkha', 'Al Reef', 'Al Reem Island', 'Abu Dhabi Island', 'Al Ain', 'Other' );
-
-		// Up to three siblings; the second and third appear on "+ Add Another Sibling".
-		$siblings = '';
-		foreach ( range( 1, 3 ) as $n ) {
-			$fields = implode(
-				"\n",
-				array(
-					$f( 'Sibling Name', $text( "sibling-{$n}-name", 'Enter sibling’s name' ), "sibling-{$n}-name" ),
-					$f( 'Grade', $select( "sibling-{$n}-grade", 'Select grade', $grades ), "sibling-{$n}-grade" ),
-					$f( 'Gender', $select( "sibling-{$n}-gender", 'Select gender', $genders ), "sibling-{$n}-gender" ),
-					$f( 'Enrolment Number', $text( "sibling-{$n}-enrolment", 'Enter enrolment number' ), "sibling-{$n}-enrolment" ),
-					$f( 'School', $select( "sibling-{$n}-school", 'Select school', array( 'Sunrise English Private School, Abu Dhabi' ) ), "sibling-{$n}-school" ),
-				)
-			);
-			$siblings .= 1 === $n
-				? $fields . "\n"
-				: sprintf( "<div class=\"enquiry__repeat\" data-repeat=\"siblings\" hidden>\n<h4 class=\"enquiry__subhead\">Sibling %d</h4>\n%s\n</div>\n", $n, $fields );
-		}
-		$siblings .= '<button type="button" class="enquiry__add" data-repeat-add="siblings" hidden>+ Add Another Sibling</button>';
-
-		$parent = function ( string $who, string $title, bool $main ) use ( $f, $text, $date, $select, $choice, $radio, $yes_no ): string {
-			$phone = fn( string $kind, string $label ): string => $f( $label, $this->form_phone( "{$who}-{$kind}-phone-code", "{$who}-{$kind}-phone", "reg-{$who}-{$kind}-phone", false, 'Enter telephone number' ), "{$who}-{$kind}-phone" );
-
-			return implode(
-				"\n",
-				array(
-					"<h4 class=\"enquiry__subhead\">{$title}</h4>",
-					$f( 'First Name', $text( "{$who}-first-name", 'Enter first name', true, 'text', 'autocomplete:given-name' ), "{$who}-first-name", true ),
-					$f( 'Middle Name', $text( "{$who}-middle-name", 'Enter middle name', false, 'text', 'autocomplete:additional-name' ), "{$who}-middle-name" ),
-					$f( 'Last Name', $text( "{$who}-last-name", 'Enter last name', true, 'text', 'autocomplete:family-name' ), "{$who}-last-name", true ),
-					$choice( 'School Staff', $radio( "{$who}-staff", $yes_no ) ),
-					$f( 'Occupation', $text( "{$who}-occupation", 'Enter occupation', $main ), "{$who}-occupation", $main ),
-					$f( 'Qualification', $text( "{$who}-qualification", 'Enter qualification' ), "{$who}-qualification" ),
-					$f( 'Nationality', $select( "{$who}-nationality", 'Select nationality', $this->countries(), true ), "{$who}-nationality", true ),
-					$f( 'Organisation', $text( "{$who}-organisation", 'Enter organisation', $main ), "{$who}-organisation", $main ),
-					$f( 'Emirates ID Number', $text( "{$who}-emirates-id", '784-XXXX-XXXXXXX-X', false, 'text', 'maxlength:18' ), "{$who}-emirates-id" ),
-					$f( 'Emirates ID Expiry Date', $date( "{$who}-emirates-id-expiry" ), "{$who}-emirates-id-expiry" ),
-					$f( 'Email Address', $text( "{$who}-email", 'Enter email address', true, 'email', 'autocomplete:email' ), "{$who}-email", true ),
-					$f( 'Mobile Number', $this->form_phone( "{$who}-mobile-code", "{$who}-mobile", "reg-{$who}-mobile", true, 'Enter mobile number' ), "{$who}-mobile", true ),
-					$f( 'Staff ID (if school staff)', $text( "{$who}-staff-id", 'Enter staff ID' ), "{$who}-staff-id" ),
-					$f( 'Office Address', $text( "{$who}-office-address", 'Enter office address' ), "{$who}-office-address" ),
-					$f( 'Office P.O. Box', $text( "{$who}-office-po-box", 'Enter P.O. box' ), "{$who}-office-po-box" ),
-					$phone( 'office', 'Office Telephone' ),
-					$phone( 'home', 'Home Telephone' ),
-				)
-			);
-		};
-
-		// Shown only when the main member is a guardian (data-show-if, theme
-		// form-extras.js); its key fields are then required (required-if).
-		$g        = 'required-if:primary-contact:Guardian';
-		$guardian = "<div class=\"enquiry__group\" data-show-if=\"primary-contact:Guardian\">\n" . implode(
-			"\n",
-			array(
-				'<h4 class="enquiry__subhead">Guardian’s Details (only if the main member is a guardian)</h4>',
-				$f( 'First Name ' . $req, $text( 'guardian-first-name', 'Enter first name', false, 'text', "{$g} autocomplete:given-name" ), 'guardian-first-name' ),
-				$f( 'Last Name ' . $req, $text( 'guardian-last-name', 'Enter last name', false, 'text', "{$g} autocomplete:family-name" ), 'guardian-last-name' ),
-				$f( 'Gender', $select( 'guardian-gender', 'Select gender', $genders ), 'guardian-gender' ),
-				// Radios are always required in Contact Form 7, so "No" is preselected.
-				$this->form_choice( 'School Staff', '[radio guardian-staff use_label_element default:2 "Yes" "No"]' ),
-				$f( 'Nationality ' . $req, sprintf( '[select guardian-nationality id:reg-guardian-nationality class:enquiry__control class:enquiry__select %s first_as_label "Select nationality" %s]', $g, $this->form_options( $this->countries() ) ), 'guardian-nationality' ),
-				$f( 'Relationship with Student ' . $req, sprintf( '[select guardian-relationship id:reg-guardian-relationship class:enquiry__control class:enquiry__select %s first_as_label "Select relationship" %s]', $g, $this->form_options( array( 'Grandparent', 'Uncle / Aunt', 'Brother / Sister', 'Other relative', 'Legal guardian', 'Other' ) ) ), 'guardian-relationship' ),
-				$f( 'Email Address ' . $req, $text( 'guardian-email', 'Enter email address', false, 'email', "{$g} autocomplete:email" ), 'guardian-email' ),
-				$f( 'Mobile Number ' . $req, '<div class="enquiry__phone">[text guardian-mobile-code class:enquiry__control class:enquiry__code maxlength:5 autocomplete:tel-country-code "+971"][tel guardian-mobile id:reg-guardian-mobile class:enquiry__control maxlength:20 autocomplete:tel-national ' . $g . ' placeholder "Enter mobile number"]</div>', 'guardian-mobile' ),
-				$f( 'City', $text( 'guardian-city', 'Enter city' ), 'guardian-city' ),
-			)
-		) . "\n</div>";
-
-		$template = implode(
-			"\n\n",
-			array(
-				$this->form_step(
-					'01',
-					'Academic Details',
-					implode(
-						"\n",
-						array(
-							$f( 'Academic Year', $select( 'academic-year', 'Select academic year', array( '2026–2027', '2027–2028' ), true ), 'academic-year', true ),
-							$f( 'Grade', $select( 'grade', 'Select grade', $grades, true ), 'grade', true ),
-						)
-					)
-				),
-				$this->form_step(
-					'02',
-					'Student Details',
-					implode(
-						"\n",
-						array(
-							$f( 'First Name (as per passport)', $text( 'student-first-name', 'Enter first name', true ), 'student-first-name', true ),
-							$f( 'Middle Name', $text( 'student-middle-name', 'Enter middle name' ), 'student-middle-name' ),
-							$f( 'Last Name', $text( 'student-last-name', 'Enter last name', true ), 'student-last-name', true ),
-							$choice( 'Gender', $radio( 'student-gender', $genders ) ),
-							$f( 'Date of Birth', $date( 'student-dob', true ), 'student-dob', true ),
-							$f( 'Birth Town', $text( 'student-birthplace', 'Enter birth town', true ), 'student-birthplace', true ),
-							$f( 'Religion', $select( 'student-religion', 'Select religion', $religion, true ), 'student-religion', true ),
-							$f( 'Mother Tongue', $text( 'student-mother-tongue', 'Enter mother tongue', true ), 'student-mother-tongue', true ),
-							$f( 'Blood Group', $select( 'student-blood-group', 'Select blood group', $blood, true ), 'student-blood-group', true ),
-							$f( 'Nationality', $select( 'student-nationality', 'Select nationality', $this->countries(), true ), 'student-nationality', true ),
-							$f( 'Location of Residence', $select( 'residence-area', 'Select area', $areas ), 'residence-area' ),
-							$f( 'eSIS Number', $text( 'esis-number', 'Enter eSIS number' ), 'esis-number' ),
-							$f( 'Previous School Name', $text( 'previous-school', 'Enter school name' ), 'previous-school' ),
-							$choice( 'Transport Required?', $radio( 'transport-required', $yes_no ) ),
-							$choice( 'SEN Student?', $radio( 'sen-student', $yes_no ) ),
-							$f( 'Address in the UAE', $text( 'uae-address', 'Enter flat, building, street and area', true, 'text', 'maxlength:250 autocomplete:street-address' ), 'uae-address', true, 'enquiry__field--full' ),
-						)
-					)
-				),
-				$this->form_step(
-					'03',
-					'Passport &amp; Visa Details',
-					implode(
-						"\n",
-						array(
-							$f( 'Passport Number', $text( 'passport-number', 'Enter passport number', true ), 'passport-number', true ),
-							$f( 'Passport Issue Date', $date( 'passport-issue-date', true ), 'passport-issue-date', true ),
-							$f( 'Passport Expiry Date', $date( 'passport-expiry-date', true ), 'passport-expiry-date', true ),
-							$f( 'Passport Place of Issue', $text( 'passport-place', 'Enter place of issue' ), 'passport-place' ),
-							$f( 'Visa Number', $text( 'visa-number', 'Enter visa number' ), 'visa-number' ),
-							$f( 'Visa Valid Until', $date( 'visa-valid-until' ), 'visa-valid-until' ),
-							$f( 'Emirates ID Number', $text( 'student-emirates-id', '784-XXXX-XXXXXXX-X', false, 'text', 'maxlength:18' ), 'student-emirates-id' ),
-							$f( 'Emirates ID Expiry Date', $date( 'student-emirates-id-expiry' ), 'student-emirates-id-expiry' ),
-						)
-					)
-				),
-				$this->form_step( '04', 'Sibling Information', $siblings, '(if any sibling studies at SEPS)' ),
-				$this->form_step(
-					'05',
-					'Parent Details',
-					implode(
-						"\n",
-						array(
-							$choice( 'Main Member', $radio( 'primary-contact', array( 'Father', 'Mother', 'Guardian' ) ) ),
-							$parent( 'father', 'Father’s Details', true ),
-							$parent( 'mother', 'Mother’s Details', false ),
-							'<h4 class="enquiry__subhead">Home Address</h4>',
-							$f( 'City', $text( 'home-city', 'Enter city', false, 'text', 'autocomplete:address-level2' ), 'home-city' ),
-							$f( 'Flat No.', $text( 'home-flat', 'Enter flat number' ), 'home-flat' ),
-							$f( 'Building No.', $text( 'home-building', 'Enter building number' ), 'home-building' ),
-							$f( 'Street', $text( 'home-street', 'Enter street' ), 'home-street' ),
-							$f( 'Sector / Area', $text( 'home-area', 'Enter sector or area' ), 'home-area' ),
-							$f( 'Landmark', $text( 'home-landmark', 'Enter nearest landmark' ), 'home-landmark' ),
-							$guardian,
-						)
-					)
-				),
-				'<p class="enquiry__consent">By submitting this form, you confirm that the information provided is accurate and complete.</p>',
-				'<div class="enquiry__actions">[submit class:btn class:btn--primary class:enquiry__submit "Submit Registration"]</div>',
-			)
-		);
-
-		// One field per line: with "exclude blank" on, empty fields drop out.
-		$sibling_lines = array();
-		foreach ( range( 1, 3 ) as $n ) {
-			$sibling_lines += array(
-				"\nSibling {$n}"                => '',
-				"Sibling {$n} name"             => "[sibling-{$n}-name]",
-				"Sibling {$n} grade"            => "[sibling-{$n}-grade]",
-				"Sibling {$n} gender"           => "[sibling-{$n}-gender]",
-				"Sibling {$n} enrolment number" => "[sibling-{$n}-enrolment]",
-				"Sibling {$n} school"           => "[sibling-{$n}-school]",
-			);
-		}
-		$parent_lines = static function ( string $who, string $title ): array {
-			return array(
-				"\n{$title}"                      => '',
-				"{$title}’s first name"           => "[{$who}-first-name]",
-				"{$title}’s middle name"          => "[{$who}-middle-name]",
-				"{$title}’s last name"            => "[{$who}-last-name]",
-				"{$title} is school staff"        => "[{$who}-staff]",
-				"{$title}’s occupation"           => "[{$who}-occupation]",
-				"{$title}’s qualification"        => "[{$who}-qualification]",
-				"{$title}’s nationality"          => "[{$who}-nationality]",
-				"{$title}’s organisation"         => "[{$who}-organisation]",
-				"{$title}’s Emirates ID"          => "[{$who}-emirates-id]",
-				"{$title}’s Emirates ID expiry"   => "[{$who}-emirates-id-expiry]",
-				"{$title}’s email"                => "[{$who}-email]",
-				"{$title}’s mobile"               => "[{$who}-mobile-code] [{$who}-mobile]",
-				"{$title}’s staff ID"             => "[{$who}-staff-id]",
-				"{$title}’s office address"       => "[{$who}-office-address]",
-				"{$title}’s office P.O. box"      => "[{$who}-office-po-box]",
-				"{$title}’s office telephone"     => "[{$who}-office-phone]",
-				"{$title}’s home telephone"       => "[{$who}-home-phone]",
-			);
-		};
-		$student_lines = array(
-			'Academic year'            => '[academic-year]',
-			'Grade'                    => '[grade]',
-			"\nStudent"                => '',
-			'First name'               => '[student-first-name]',
-			'Middle name'              => '[student-middle-name]',
-			'Last name'                => '[student-last-name]',
-			'Gender'                   => '[student-gender]',
-			'Date of birth'            => '[student-dob]',
-			'Birth town'               => '[student-birthplace]',
-			'Religion'                 => '[student-religion]',
-			'Mother tongue'            => '[student-mother-tongue]',
-			'Blood group'              => '[student-blood-group]',
-			'Nationality'              => '[student-nationality]',
-			'Location of residence'    => '[residence-area]',
-			'eSIS number'              => '[esis-number]',
-			'Previous school'          => '[previous-school]',
-			'Transport required'       => '[transport-required]',
-			'SEN student'              => '[sen-student]',
-			'Address in the UAE'       => '[uae-address]',
-			"\nPassport & visa"        => '',
-			'Passport number'          => '[passport-number]',
-			'Passport issue date'      => '[passport-issue-date]',
-			'Passport expiry date'     => '[passport-expiry-date]',
-			'Passport place of issue'  => '[passport-place]',
-			'Visa number'              => '[visa-number]',
-			'Visa valid until'         => '[visa-valid-until]',
-			'Student’s Emirates ID'    => '[student-emirates-id]',
-			'Student’s Emirates ID expiry' => '[student-emirates-id-expiry]',
-		);
-
-		return $this->cf7_form(
-			'registration',
-			'Registration form',
-			'registration',
-			$template,
-			array(
-				'subject'            => 'New registration [seps-reference]: [student-first-name] [student-last-name] – [grade], [academic-year]',
-				'additional_headers' => 'Reply-To: [father-email], [mother-email]',
-				'body'               => $this->mail_body(
-					array_merge(
-						array( 'Reference' => '[seps-reference]' ),
-						$student_lines,
-						$sibling_lines,
-						array( "\nMain member" => '[primary-contact]' ),
-						$parent_lines( 'father', 'Father' ),
-						$parent_lines( 'mother', 'Mother' ),
-						array(
-							"\nHome address" => '',
-							'City'            => '[home-city]',
-							'Flat no.'        => '[home-flat]',
-							'Building no.'    => '[home-building]',
-							'Street'          => '[home-street]',
-							'Sector / area'   => '[home-area]',
-							'Landmark'        => '[home-landmark]',
-							"\nGuardian"                => '',
-							'Guardian’s first name'     => '[guardian-first-name]',
-							'Guardian’s last name'      => '[guardian-last-name]',
-							'Guardian’s gender'         => '[guardian-gender]',
-							'Guardian’s nationality'    => '[guardian-nationality]',
-							'Relationship with student' => '[guardian-relationship]',
-							'Guardian’s email'          => '[guardian-email]',
-							'Guardian’s mobile'         => '[guardian-mobile]',
-							'Guardian’s city'           => '[guardian-city]',
-						)
-					),
-					'the Register Now page'
-				),
-			),
-			array(
-				'mail_sent_ok' => 'Thank you! Your registration has been received. Our admissions team will contact you with the next steps.',
-				'mail_sent_ng' => 'Sorry, something went wrong and your registration was not sent. Please try again, or contact the school.',
-				'spam'         => 'Sorry, something went wrong and your registration was not sent. Please try again, or contact the school.',
-			),
-			$this->form_settings( 'registration-submitted', 'seps_reference: SEPS' ),
-			array(
-				// A copy for the parents ("We have sent a copy to your email").
-				'recipient' => '[father-email], [mother-email]',
-				'subject'   => 'Your registration at Sunrise English Private School ([seps-reference])',
-				'body'      => "Dear Parent,\n\nThank you for registering with Sunrise English Private School. Your reference number is [seps-reference]. Our admissions team reviews every registration within 3 working days and will contact you about the next steps.\n\nA copy of your registration follows.\n\n" . $this->mail_body(
-					array_merge(
-						$student_lines,
-						array( "\nMain member" => '[primary-contact]' ),
-						$parent_lines( 'father', 'Father' ),
-						$parent_lines( 'mother', 'Mother' )
-					),
-					'the Register Now page'
-				),
-			)
 		);
 	}
 
@@ -3619,17 +3339,6 @@ HTML;
 	}
 
 	/**
-	 * Countries for the nationality dropdowns (UAE first).
-	 *
-	 * @return string[]
-	 */
-	private function countries(): array {
-		$others = array( 'Afghanistan', 'Albania', 'Algeria', 'Andorra', 'Angola', 'Antigua and Barbuda', 'Argentina', 'Armenia', 'Australia', 'Austria', 'Azerbaijan', 'Bahamas', 'Bahrain', 'Bangladesh', 'Barbados', 'Belarus', 'Belgium', 'Belize', 'Benin', 'Bhutan', 'Bolivia', 'Bosnia and Herzegovina', 'Botswana', 'Brazil', 'Brunei', 'Bulgaria', 'Burkina Faso', 'Burundi', 'Cabo Verde', 'Cambodia', 'Cameroon', 'Canada', 'Central African Republic', 'Chad', 'Chile', 'China', 'Colombia', 'Comoros', 'Congo', 'Costa Rica', 'Côte d’Ivoire', 'Croatia', 'Cuba', 'Cyprus', 'Czechia', 'Democratic Republic of the Congo', 'Denmark', 'Djibouti', 'Dominica', 'Dominican Republic', 'Ecuador', 'Egypt', 'El Salvador', 'Equatorial Guinea', 'Eritrea', 'Estonia', 'Eswatini', 'Ethiopia', 'Fiji', 'Finland', 'France', 'Gabon', 'Gambia', 'Georgia', 'Germany', 'Ghana', 'Greece', 'Grenada', 'Guatemala', 'Guinea', 'Guinea-Bissau', 'Guyana', 'Haiti', 'Honduras', 'Hungary', 'Iceland', 'India', 'Indonesia', 'Iran', 'Iraq', 'Ireland', 'Italy', 'Jamaica', 'Japan', 'Jordan', 'Kazakhstan', 'Kenya', 'Kiribati', 'Kuwait', 'Kyrgyzstan', 'Laos', 'Latvia', 'Lebanon', 'Lesotho', 'Liberia', 'Libya', 'Liechtenstein', 'Lithuania', 'Luxembourg', 'Madagascar', 'Malawi', 'Malaysia', 'Maldives', 'Mali', 'Malta', 'Marshall Islands', 'Mauritania', 'Mauritius', 'Mexico', 'Micronesia', 'Moldova', 'Monaco', 'Mongolia', 'Montenegro', 'Morocco', 'Mozambique', 'Myanmar', 'Namibia', 'Nauru', 'Nepal', 'Netherlands', 'New Zealand', 'Nicaragua', 'Niger', 'Nigeria', 'North Korea', 'North Macedonia', 'Norway', 'Oman', 'Pakistan', 'Palau', 'Palestine', 'Panama', 'Papua New Guinea', 'Paraguay', 'Peru', 'Philippines', 'Poland', 'Portugal', 'Qatar', 'Romania', 'Russia', 'Rwanda', 'Saint Kitts and Nevis', 'Saint Lucia', 'Saint Vincent and the Grenadines', 'Samoa', 'San Marino', 'São Tomé and Príncipe', 'Saudi Arabia', 'Senegal', 'Serbia', 'Seychelles', 'Sierra Leone', 'Singapore', 'Slovakia', 'Slovenia', 'Solomon Islands', 'Somalia', 'South Africa', 'South Korea', 'South Sudan', 'Spain', 'Sri Lanka', 'Sudan', 'Suriname', 'Sweden', 'Switzerland', 'Syria', 'Tajikistan', 'Tanzania', 'Thailand', 'Timor-Leste', 'Togo', 'Tonga', 'Trinidad and Tobago', 'Tunisia', 'Türkiye', 'Turkmenistan', 'Tuvalu', 'Uganda', 'Ukraine', 'United Kingdom', 'United States', 'Uruguay', 'Uzbekistan', 'Vanuatu', 'Vatican City', 'Venezuela', 'Vietnam', 'Yemen', 'Zambia', 'Zimbabwe' );
-
-		return array_merge( array( 'United Arab Emirates' ), $others );
-	}
-
-	/**
 	 * Resources page: annual report, library, policies, school rules,
 	 * inspection report, parent handbook and facilities.
 	 */
@@ -3844,7 +3553,7 @@ HTML;
 			array(
 				'image' => $this->image( 'facility-3.jpg', 'Indoor sports hall' ),
 				'title' => 'Sports Facilities',
-				'tags'  => "Football\nPhysical Education",
+				'tags'  => 'Physical Education',
 			),
 			array(
 				'image' => $this->image( 'facility-4.jpg', 'Library bookshelves and reading tables' ),
@@ -4009,6 +3718,20 @@ HTML;
 		$link['url'] .= '#' . $anchor;
 
 		return $link;
+	}
+
+	/**
+	 * SCF link value for the online registration portal (new tab).
+	 *
+	 * @param string $title Link text.
+	 * @return array{url:string,title:string,target:string}
+	 */
+	private function register_link( string $title ): array {
+		return array(
+			'url'    => self::REGISTRATION_URL,
+			'title'  => $title,
+			'target' => '_blank',
+		);
 	}
 
 	/**
@@ -4180,8 +3903,9 @@ HTML;
 	 *
 	 * Item keys: 'page' (seed key) or 'title' + 'url'; optional 'title' (label
 	 * for a page item), 'description' (grey line in dropdowns), 'target'
-	 * ('_blank'), 'children' (nested items) and 'feature' (dropdown photo
-	 * card fields, see the theme's inc/scf/fields-menu.php).
+	 * ('_blank'), 'children' (nested items), 'feature' (dropdown photo card
+	 * fields) and 'fields' (other menu item fields, e.g. 'stack'); see the
+	 * theme's inc/scf/fields-menu.php.
 	 *
 	 * @param int                            $menu_id Menu term ID.
 	 * @param array<int,array<string,mixed>> $items   Items.
@@ -4217,7 +3941,7 @@ HTML;
 				WP_CLI::error( $item_id );
 			}
 
-			foreach ( (array) ( $item['feature'] ?? array() ) as $name => $value ) {
+			foreach ( (array) ( $item['feature'] ?? array() ) + (array) ( $item['fields'] ?? array() ) as $name => $value ) {
 				update_field( "field_seps_menu_{$name}", $value, (int) $item_id );
 			}
 

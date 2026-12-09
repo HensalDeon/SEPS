@@ -40,8 +40,7 @@ place so the site works meanwhile; answer inline and we'll update the build.
 | 18 | **Fee structure:** *View Fee Structure 2026–27* links to the Mandatory Disclosure section on Academics. Is that right, or is there a separate fee document? | Academics → Mandatory Disclosure | Answered: opens the Fee Structure 2026–27 PDF (seps-auh.com/cbse) |
 | 19 | **Fee collection hours:** The Figma shows "Sunday to Thursday 8 AM – 2 PM, Friday & Saturday 8 AM – 12 PM". UAE schools run Monday to Friday. Are these hours correct? | As in the Figma | _Pending_ |
 | 20 | **Admissions FAQs:** Can we get answers to questions 2–5? The Figma only shows the first. | Answers written from other site content (please verify) | _Pending_ |
-| 21 | **View Registration:** Should this link to the Register Now page, or to a registration timeline document? | Register Now page | _Pending_ |
-
+| 21 | **View Registration:** Should this link to the Register Now page, or to a registration timeline document? | Register Now page | Answered (9 Dec): Register Now opens the ETH registration portal |
 ## Student Life page
 
 | # | Question | Current placeholder | Answer |
@@ -93,8 +92,8 @@ place so the site works meanwhile; answer inline and we'll update the build.
 
 | # | Question | Current placeholder | Answer |
 |---|---|---|---|
-| 44 | **"Already have an account? Sign In":** Where should *Sign In* go (the parent portal)? | `#` | Answered: the ETH Digital Campus registration portal sign-in (the current site's *Apply Now*) |
-| 45 | **Registration dropdowns:** Please confirm the options for Academic Year, Grade (KG 1 – Grade 12), Religion, Blood Group, Area of Residence (Abu Dhabi areas) and the sibling *School* list. | Sensible defaults (editable in Contact → Contact Forms) | _Pending_ |
+| 44 | **"Already have an account? Sign In":** Where should *Sign In* go (the parent portal)? | `#` | Superseded (9 Dec): the registration form was removed (registration is on the ETH portal) |
+| 45 | **Registration dropdowns:** Please confirm the options for Academic Year, Grade (KG 1 – Grade 12), Religion, Blood Group, Area of Residence (Abu Dhabi areas) and the sibling *School* list. | Sensible defaults (editable in Contact → Contact Forms) | Superseded (9 Dec): the registration form was removed |
 | 46 | **Siblings:** Is three the right maximum for "+ Add Another Sibling"? | Up to 3 | _Pending_ |
 | 47 | **Application email:** Which mailbox should receive job applications (an HR address)? | The *Email* in Site Settings | _Pending_ |
 | 48 | **Division / Department options** on the application form? | Kindergarten, Primary, Middle School, Secondary, Senior Secondary, Special Education, Administration, Accounts & Finance, Admissions & Front Office, IT, Transport, Facilities & Maintenance, Other | _Pending_ |
@@ -118,7 +117,7 @@ Links taken from the current website (seps-auh.com): its "Parent Login" and "Sta
 |---|---|---|---|
 | 55 | **Fee Payment:** Do parents pay fees online after signing in to the ETH Digital Campus portal, or is there a separate payment link? | Links to the portal sign-in | Answered by TL (26 Nov): link to the SEPS portal |
 | 56 | **Student Portal:** Do students sign in on the same portal as parents and staff? | Same portal sign-in for Parent, Student and Staff | Answered by TL (26 Nov): hide it (removed from the footer menu) |
-| 57 | **Register Now:** The current website sends "Register Now" to the ETH Digital Campus registration portal (https://seps.ethdigitalcampus.com/RegistrationPortal?dbConnVar=SEPS). The new design has its own Registration Form page, which emails the school. Should the new site keep its own form, or link to the ETH portal so registrations go straight into the school system? | The new Registration Form page | _Pending_ |
+| 57 | **Register Now:** The current website sends "Register Now" to the ETH Digital Campus registration portal (https://seps.ethdigitalcampus.com/RegistrationPortal?dbConnVar=SEPS). The new design has its own Registration Form page, which emails the school. Should the new site keep its own form, or link to the ETH portal so registrations go straight into the school system? | The new Registration Form page | Answered (9 Dec): link to the ETH portal; the site’s registration form was removed |
 | 58 | **YouTube:** The current website links a YouTube channel (https://www.youtube.com/channel/UCfLTdr7uO4GoMqRRN5mSoww). The design's social icons are Facebook, X and Instagram only. Add YouTube? | Not shown | _Pending_ |
 
 ## Academics: CBSE Mandatory Public Disclosure
@@ -151,18 +150,28 @@ Items raised while building the updated Figma (dropdowns, Content Audit addition
 | 66 | **Mandatory Disclosure:** the design lists 18 documents and drops the full "Mandatory Public Disclosure" PDF. OK that the top bar link now opens that PDF directly? | Top bar → the full PDF; Academics → the 18 tiles | _Pending_ |
 | 67 | **Clinic licence year:** the design says 2025–26, the school's file is named 2026–27. | "Clinic Licence 2025–26" | _Pending_ |
 | 68 | **Arts at SEPS:** what should each card's *View* open? There is no arts gallery on the current site. Real photos are also needed. | No buttons; placeholder photos | _Pending_ |
-| 69 | **Media Coverage 2025–26:** no document exists yet. | Card without a button | _Pending_ |
+| 69 | **Media Coverage 2025–26:** no document exists yet. | Card without a button | Superseded (9 Dec): the design shows 2024–25, 2023–24 and 2022–23 only |
 | 70 | **Media Gallery cards** (Student Life, News & Events) now open the Photo Gallery for that school year (they used to open the media coverage Word files, which now have their own section). OK? | Photo Gallery by year | Superseded (8 Dec): the Photo Gallery was removed from the design; the Media Gallery cards open the media coverage reports again |
 | 71 | **Photo albums:** the design's albums use placeholder photos. Can we get real albums (photos, date, year)? | 11 demo albums, 11 photos each | Superseded (8 Dec): the Photo Gallery and albums were removed from the design |
-| 72 | **Registration form:** the design removes *Previous School Country* and *Previous School Grade*. Confirm they are no longer needed. | Removed, as in the design | _Pending_ |
-| 73 | **Registration copy to parents:** the thank-you page says "We have sent a copy to your email". The form now emails a copy to the father's and mother's addresses (Mail (2)). OK, and should it also go to the guardian? | Father + mother | _Pending_ |
-| 74 | **Guardian as main member:** should the father's and mother's details stay required? | Still required (as in the design) | _Pending_ |
-| 75 | **Office / Home Telephone placeholder:** the design says "Enter mobile number". | "Enter telephone number" | _Pending_ |
+| 72 | **Registration form:** the design removes *Previous School Country* and *Previous School Grade*. Confirm they are no longer needed. | Removed, as in the design | Superseded (9 Dec): the registration form was removed |
+| 73 | **Registration copy to parents:** the thank-you page says "We have sent a copy to your email". The form now emails a copy to the father's and mother's addresses (Mail (2)). OK, and should it also go to the guardian? | Father + mother | Superseded (9 Dec): the registration form was removed |
+| 74 | **Guardian as main member:** should the father's and mother's details stay required? | Still required (as in the design) | Superseded (9 Dec): the registration form was removed |
+| 75 | **Office / Home Telephone placeholder:** the design says "Enter mobile number". | "Enter telephone number" | Superseded (9 Dec): the registration form was removed |
 | 76 | **Examination Rules points** (About → Core Values): the design shows the item closed. The points are condensed from the current site; please confirm. | 5 points from seps-auh.com | _Pending_ |
 | 77 | **Paraphrased text:** please check the School Profile, Alumni, Clinic and Vice Principal profile text (the design's own notes ask for a client check). | Design text | _Pending_ |
 | 78 | **Privacy Policy / Terms:** the design shows a short 6-clause text (it mentions analytics cookies, which the site doesn't use). We kept the fuller draft with the design's layout. OK? | Fuller draft, design layout | _Pending_ |
-| 79 | **"Register Now ↗"** in the dropdowns: the design marks it as external. Should it go to the ETH registration portal (see #57) instead of the site's own form? | The site's Register Now page | _Pending_ |
+| 79 | **"Register Now ↗"** in the dropdowns: the design marks it as external. Should it go to the ETH registration portal (see #57) instead of the site's own form? | The site's Register Now page | Answered (9 Dec): the ETH registration portal |
 | 80 | **Student Portal:** the updated design's footer lists *Student Portal* again, but the TL asked to hide it (#56). Show it? | Hidden (TL decision #56) | _Pending_ |
 | 81 | **Career – Academic / Non Academic:** both menu items open the Careers page's roles section (one section covers both). OK, or should they open the application form with the job type chosen? | Careers → roles | _Pending_ |
-| 82 | **School Timing** (Admission menu) opens Contact → contact details (office and school hours). OK? | Contact → hours | _Pending_ |
+| 82 | **School Timing** (Admission menu) opens Contact → contact details (office and school hours). OK? | Contact → hours | Superseded (9 Dec): School Timing was removed from the Admission dropdown in the design |
 
+## Design update (9 December 2026)
+
+Sorted dropdowns with small headings, Home tweaks, full message pages for the Principal and Vice Principal, Register Now → ETH portal.
+
+| # | Question | Current placeholder | Answer |
+|---|---|---|---|
+| 83 | **Dropdown headings colour:** the design's grey (#8c91a8) is too light to read at 13px (3.1:1 contrast). We darkened it slightly to #6e7390 (4.6:1, passes WCAG AA). OK? | #6e7390 | _Pending_ |
+| 84 | **Home – Principal’s message:** the design now starts at “To begin with, let me quote…”, without the opening line “Warm Greetings from the guild of Sunrise English Private School (SEPS).” that the client sent earlier. Which version? | The client’s version (with “Warm Greetings…”) | _Pending_ |
+| 85 | **Reports and Love for the UAE heroes:** the design still shows *View Reports* / *Read the Blogs* / *View Gallery*; removed as the client asked. | Removed | Answered (9 Dec, client) |
+| 86 | **Register Now in a new tab:** the ETH portal opens in a new tab so the school site stays open. OK? | New tab | _Pending_ |

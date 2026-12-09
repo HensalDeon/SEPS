@@ -53,6 +53,7 @@ function page_section_templates(): array {
 		'confirmation'    => 'confirmation',
 		'profile'         => 'profile',
 		'leader_message'  => 'principal',
+		'letter'          => 'letter',
 	);
 }
 
@@ -1174,6 +1175,25 @@ function page_section_layouts(): array {
 						'wrapper'       => array( 'width' => '50' ),
 					)
 				),
+				field(
+					'ps_posts',
+					'items',
+					'repeater',
+					__( 'Hand-picked cards (optional)', 'seps' ),
+					array(
+						'instructions' => __( 'Show these cards instead of the latest posts, e.g. student blogs (PDFs).', 'seps' ),
+						'layout'       => 'block',
+						'button_label' => __( 'Add card', 'seps' ),
+						'collapsed'    => 'field_seps_ps_posts_item_title',
+						'max'          => 12,
+						'sub_fields'   => array(
+							image_field( 'ps_posts_item', 'image', __( 'Photo', 'seps' ), array( 'wrapper' => array( 'width' => '30' ) ) ),
+							field( 'ps_posts_item', 'title', 'text', __( 'Title', 'seps' ), array( 'required' => 1, 'wrapper' => array( 'width' => '70' ) ) ),
+							field( 'ps_posts_item', 'text', 'textarea', __( 'Text', 'seps' ), array( 'rows' => 2, 'new_lines' => '' ) ),
+							link_field( 'ps_posts_item', 'link', __( 'Link ("Read More")', 'seps' ), array( 'required' => 1 ) ),
+						),
+					)
+				),
 				image_field(
 					'ps_posts',
 					'image',
@@ -1543,6 +1563,39 @@ function page_section_layouts(): array {
 							field( 'ps_profile_item', 'title', 'text', __( 'Title', 'seps' ), array( 'required' => 1 ) ),
 							$rich( 'ps_profile_item', 'content', __( 'Content', 'seps' ) ),
 						),
+					)
+				),
+			)
+		),
+
+		'layout_seps_ps_letter'     => $layout(
+			'letter',
+			__( 'Full message (letter)', 'seps' ),
+			array(
+				field( 'ps_letter', 'kicker', 'text', __( 'Small heading', 'seps' ), array( 'placeholder' => 'Principal’s Message' ) ),
+				field( 'ps_letter', 'heading', 'text', __( 'Heading', 'seps' ), array( 'placeholder' => 'Warm Greetings from Sunrise English Private School' ) ),
+				field(
+					'ps_letter',
+					'quote',
+					'textarea',
+					__( 'Highlighted quote (box under the heading)', 'seps' ),
+					array(
+						'rows'      => 2,
+						'new_lines' => '',
+					)
+				),
+				$rich( 'ps_letter', 'content', __( 'Message', 'seps' ) ),
+				field( 'ps_letter', 'closing', 'text', __( 'Closing line (optional)', 'seps' ), array( 'placeholder' => 'Thanks and Regards,' ) ),
+				field( 'ps_letter', 'name', 'text', __( 'Name', 'seps' ) ),
+				field(
+					'ps_letter',
+					'role',
+					'textarea',
+					__( 'Designation', 'seps' ),
+					array(
+						'rows'         => 2,
+						'new_lines'    => '',
+						'instructions' => __( 'One per line.', 'seps' ),
 					)
 				),
 			)

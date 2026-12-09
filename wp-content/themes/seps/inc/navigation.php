@@ -5,14 +5,19 @@
  * Menu structure (Appearance → Menus → Header: Primary navigation):
  *
  *   About Us                   ← top-level item (link to the page)
- *   ├─ School Profile          ← link; the item's Description is the grey line
- *   ├─ SEPS Parent School Contract
- *   │  └─ Parents Council …    ← a link under a link shows indented (↳)
- *   └─ …
+ *   ├─ About SEPS              ← URL "#": a small heading over its links
+ *   │  ├─ School Profile       ← link; the item's Description is the grey line
+ *   │  └─ …
+ *   ├─ Student Life            ← each heading starts a new column…
+ *   ├─ Resources               ← …unless "Same column as the heading
+ *   │                            above" is ticked: then it stacks under it
+ *   └─ Documents (PDF)
+ *      ├─ SEPS Parent School Contract
+ *      │  └─ Parents Council … ← a link under a link shows indented (↳)
+ *      └─ …
  *
- * The links flow into up to three columns (four links per column before a
- * new one starts). Alternatively, items with the URL "#" act as column
- * headings with their own links under them.
+ * Without headings, the links flow into up to three columns (four links per
+ * column before a new one starts).
  *
  * Links to another website that open in a new tab get a ↗ marker. A
  * top-level item can also show a photo card (fields in
@@ -158,6 +163,21 @@ function seps_mega_feature( WP_Post $item ): string {
 }
 
 /**
+ * One dropdown entry: a link plus any links under it (shown indented).
+ *
+ * @param WP_Post                       $link Menu item.
+ * @param array<int,array<int,WP_Post>> $tree Menu tree from seps_menu_tree().
+ */
+function seps_mega_entry( WP_Post $link, array $tree ): string {
+	$subs = '';
+	foreach ( $tree[ $link->ID ] ?? array() as $sub ) {
+		$subs .= '<li>' . seps_mega_link( $sub, true ) . '</li>';
+	}
+
+	return '<li class="mega__entry">' . seps_mega_link( $link ) . ( '' !== $subs ? '<ul class="mega__sublinks" role="list">' . $subs . '</ul>' : '' ) . '</li>';
+}
+
+/**
  * Dropdown panel for a top-level item: link columns plus the feature card.
  *
  * @param WP_Post                       $item Top-level menu item.
@@ -165,55 +185,65 @@ function seps_mega_feature( WP_Post $item ): string {
  * @param string                        $id   Panel element ID.
  */
 function seps_mega_panel( WP_Post $item, array $tree, string $id ): string {
-	$columns = '';
+	$columns = array();
 	$links   = '';
 	$count   = 0;
 
 	foreach ( $tree[ $item->ID ] ?? array() as $child ) {
-		$grandchildren = $tree[ $child->ID ] ?? array();
-
-		// Column heading with its own links.
+		// A small heading with its own links.
 		if ( seps_menu_is_heading( $child ) ) {
-			$items = '';
-			foreach ( $grandchildren as $link ) {
-				$items .= '<li>' . seps_mega_link( $link ) . '</li>';
+			$entries = '';
+			foreach ( $tree[ $child->ID ] ?? array() as $link ) {
+				$entries .= seps_mega_entry( $link, $tree );
 			}
-			if ( '' !== $items ) {
-				$columns .= sprintf(
-					'<div class="mega__col"><p class="mega__heading">%1$s</p><ul class="mega__links" role="list">%2$s</ul></div>',
-					esc_html( $child->title ),
-					$items
-				);
+			if ( '' === $entries ) {
+				continue;
+			}
+
+			$heading_id = $id . '-h' . $child->ID;
+			$group      = sprintf(
+				'<div class="mega__group"><p class="mega__heading" id="%1$s">%2$s</p><ul class="mega__links" role="list" aria-labelledby="%1$s">%3$s</ul></div>',
+				esc_attr( $heading_id ),
+				esc_html( $child->title ),
+				$entries
+			);
+
+			// Stack under the heading above, or start a new column.
+			if ( $columns && seps_field( 'stack', $child->ID ) ) {
+				$columns[ array_key_last( $columns ) ] .= $group;
+			} else {
+				$columns[] = $group;
 			}
 			continue;
 		}
 
 		// A link, with any links under it shown indented.
-		$subs = '';
-		foreach ( $grandchildren as $sub ) {
-			$subs .= '<li>' . seps_mega_link( $sub, true ) . '</li>';
-			++$count;
-		}
-		$links .= '<li class="mega__entry">' . seps_mega_link( $child ) . ( '' !== $subs ? '<ul class="mega__sublinks" role="list">' . $subs . '</ul>' : '' ) . '</li>';
-		++$count;
+		$links .= seps_mega_entry( $child, $tree );
+		$count += 1 + count( $tree[ $child->ID ] ?? array() );
 	}
+
+	$html = '';
 
 	if ( '' !== $links ) {
 		// Four links per column, at most three columns.
-		$cols    = min( 3, max( 1, (int) ceil( $count / 4 ) ) );
-		$columns = sprintf( '<ul class="mega__list" role="list" style="--mega-cols: %1$d">%2$s</ul>', $cols, $links ) . $columns;
+		$cols  = min( 3, max( 1, (int) ceil( $count / 4 ) ) );
+		$html .= sprintf( '<ul class="mega__list" role="list" style="--mega-cols: %1$d">%2$s</ul>', $cols, $links );
+	}
+
+	foreach ( $columns as $column ) {
+		$html .= '<div class="mega__col">' . $column . '</div>';
 	}
 
 	$feature = seps_mega_feature( $item );
 
-	if ( '' === $columns . $feature ) {
+	if ( '' === $html . $feature ) {
 		return '';
 	}
 
 	return sprintf(
 		'<div class="mega" id="%1$s" data-mega-panel><div class="mega__inner">%2$s%3$s</div></div>',
 		esc_attr( $id ),
-		$columns,
+		$html,
 		$feature
 	);
 }

@@ -1,10 +1,11 @@
 <?php
 /**
- * Field group: header dropdown feature card (menu items).
+ * Field group: header dropdown options (menu items).
  *
- * Each top-level item of the primary menu can show a photo card at the end
- * of its dropdown. The fields appear on every item of that menu in
- * Appearance → Menus, but are only used on top-level items.
+ * A dropdown heading (an item with the URL "#") can stack under the heading
+ * above it instead of starting a new column, and each top-level item can
+ * show a photo card at the end of its dropdown. The fields appear on every
+ * item of the primary menu in Appearance → Menus.
  *
  * @package SEPS
  */
@@ -22,7 +23,7 @@ function register_menu_fields(): void {
 	acf_add_local_field_group(
 		array(
 			'key'                   => 'group_seps_menu_item',
-			'title'                 => __( 'Dropdown feature card', 'seps' ),
+			'title'                 => __( 'Dropdown options', 'seps' ),
 			'style'                 => 'seamless',
 			'label_placement'       => 'top',
 			'instruction_placement' => 'label',
@@ -36,6 +37,16 @@ function register_menu_fields(): void {
 				),
 			),
 			'fields'                => array(
+				field(
+					$p,
+					'stack',
+					'true_false',
+					__( 'Same column as the heading above', 'seps' ),
+					array(
+						'ui'           => 1,
+						'instructions' => __( 'Dropdown headings only (Custom Link with the URL "#"): show this heading and its links under the heading before it, instead of in a new column.', 'seps' ),
+					)
+				),
 				field(
 					$p,
 					'feature_heading',
