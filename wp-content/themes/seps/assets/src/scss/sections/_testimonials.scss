@@ -1,8 +1,8 @@
 @use "../abstracts/mixins" as *;
 
-// On xl+ the circular photo sits in a lilac dome anchored to the right edge
-// and bleeds ~22% of its width into the (lilac) FAQ section below, exactly as
-// in the design. The section therefore stacks above its next sibling.
+// On xl+ the circular photo sits in a lilac arch near the right edge,
+// vertically centred in the section, with a yellow flower at its bottom
+// right (design, 9 Dec 2026).
 
 .testimonials {
 	--focus-color: var(--color-accent);
@@ -49,9 +49,10 @@
 
 		@include mq(xl) {
 			position: absolute;
-			right: calc(var(--edge) - var(--gutter)); // Screen edge at 1920; follows the container when wider.
-			bottom: calc(var(--media-w) * -0.222); // 123 / 554
+			top: 50%;
+			right: calc(var(--edge) - var(--gutter) + clamp(0rem, 2.03vw, 2.4375rem)); // 39px from the screen edge at 1920.
 			width: var(--media-w);
+			transform: translateY(calc(-50% - 0.6875rem)); // 74 above / 96 below in the design
 		}
 	}
 
@@ -75,17 +76,11 @@
 
 	&__decor {
 		position: absolute;
-		top: 102%;
-		left: 63.9%;
+		top: 93.9%; // 460 / 490
+		left: 83.75%; // 464 / 554
 		width: 9.03%;
 		min-width: 2rem;
 	}
-}
-
-// Followed by the Alumni band (home): the dome is cut at the section edge
-// instead of bleeding into it, as in the updated design.
-.testimonials:has(+ .alumni) {
-	overflow: clip;
 }
 
 .testimonials--has-media {

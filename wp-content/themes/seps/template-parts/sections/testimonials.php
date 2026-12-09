@@ -110,7 +110,7 @@ $seps_image        = seps_image(
 		<?php if ( $seps_image ) : ?>
 			<div class="testimonials__media">
 				<div class="testimonials__frame"><?php echo $seps_image; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Pre-escaped template tag output. ?></div>
-				<?php echo seps_decor( 'flower-brand', 'testimonials__decor' ); ?>
+				<?php echo seps_decor( 'flower-yellow', 'testimonials__decor' ); ?>
 			</div>
 		<?php endif; ?>
 	</div>
