@@ -172,6 +172,6 @@ Sorted dropdowns with small headings, Home tweaks, full message pages for the Pr
 | # | Question | Current placeholder | Answer |
 |---|---|---|---|
 | 83 | **Dropdown headings colour:** the design's grey (#8c91a8) is too light to read at 13px (3.1:1 contrast). We darkened it slightly to #6e7390 (4.6:1, passes WCAG AA). OK? | #6e7390 | _Pending_ |
-| 84 | **Home – Principal’s message:** the design now starts at “To begin with, let me quote…”, without the opening line “Warm Greetings from the guild of Sunrise English Private School (SEPS).” that the client sent earlier. Which version? | The client’s version (with “Warm Greetings…”) | _Pending_ |
+| 84 | **Home – Principal’s message:** the design now starts at “To begin with, let me quote…”, without the opening line “Warm Greetings from the guild of Sunrise English Private School (SEPS).” sent earlier. | – | Answered (9 Dec): follow the design (the shorter quote, in quotation marks; the Vice Principal’s message is quoted too) |
 | 85 | **Reports and Love for the UAE heroes:** the design still shows *View Reports* / *Read the Blogs* / *View Gallery*; removed as the client asked. | Removed | Answered (9 Dec, client) |
 | 86 | **Register Now in a new tab:** the ETH portal opens in a new tab so the school site stays open. OK? | New tab | _Pending_ |

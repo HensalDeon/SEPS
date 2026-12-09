@@ -29,6 +29,9 @@
 
 	&__image {
 		@include rounded-photo(598, 404);
+
+		// Large curve on the top-left corner (design: 400px on a 598 × 404 photo).
+		border-top-left-radius: 66% 97.5%;
 	}
 
 	&__content {
@@ -80,6 +83,10 @@
 		border-top-left-radius: 0;
 		background: var(--color-lilac-light);
 		color: var(--color-text);
+
+		.principal__image {
+			border-top-left-radius: var(--radius);
+		}
 
 		.principal__signature {
 			color: var(--color-brand);

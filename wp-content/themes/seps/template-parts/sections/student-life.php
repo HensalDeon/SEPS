@@ -34,7 +34,7 @@ $seps_image      = seps_image(
 	)
 );
 ?>
-<section class="student-life" aria-labelledby="student-life-title">
+<section class="student-life<?php echo '' === $seps_stat_value ? ' student-life--no-stat' : ''; ?>" aria-labelledby="student-life-title">
 	<div class="container student-life__inner">
 		<div class="student-life__content">
 			<?php echo seps_decor( 'hourglass-navy', 'student-life__decor' ); ?>

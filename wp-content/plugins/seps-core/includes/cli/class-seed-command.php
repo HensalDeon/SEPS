@@ -990,7 +990,7 @@ final class Seed_Command {
 			),
 			'student_life' => array(
 				'enabled'    => 1,
-				'heading'    => "Discover Life\nat SEPS",
+				'heading'    => 'Discover Life at SEPS',
 				'text'       => 'From the early years to Grade XII, SEPS offers a supportive environment where students learn, explore their interests and grow with confidence.',
 				'button'     => $this->link( 'student-life', 'Explore Student Life' ),
 				'image'      => $this->image( 'student-life.jpg', 'Student smiling at his desk during class' ),
@@ -1066,7 +1066,7 @@ final class Seed_Command {
 		return array(
 			'principal'      => array(
 				'heading' => 'A Message from the Principal',
-				'message' => 'Warm Greetings from the guild of Sunrise English Private School (SEPS). To begin with, let me quote the words of Henry David Thoreau, who said “I learned this, at least, by my experiment; that if one advances confidently in the direction of his dreams, and endeavors to live the life which he has imagined, he will meet with a success unexpected in common hours.”',
+				'message' => '“To begin with, let me quote the words of Henry David Thoreau, who said ‘I learned this, at least, by my experiment; that if one advances confidently in the direction of his dreams, and endeavors to live the life which he has imagined, he will meet with a success unexpected in common hours.’”',
 				'image'   => $this->image( 'principal.jpg', 'Dr. Thakur S. Mulchandani at his desk' ),
 				'name'    => 'Dr. Thakur S. Mulchandani',
 				'role'    => 'School Director & Principal, Sunrise English Private School',
@@ -1074,7 +1074,7 @@ final class Seed_Command {
 			),
 			'vice_principal' => array(
 				'heading' => 'A Message from the Vice Principal',
-				'message' => "Welcome to the Sunrise School community. As the Vice Principal, I am proud to be part of an institution that is committed to nurturing young minds in a supportive and inclusive learning environment. We believe that every child has unique potential, and our dedicated team of educators works tirelessly to ensure that students feel valued, inspired and empowered to achieve their best.\n\nTogether with our students, parents and staff, we strive to create a culture of respect, curiosity and lifelong learning. I warmly welcome you to explore our school and join us in this journey of growth and excellence.",
+				'message' => "“Welcome to the Sunrise School community. As the Vice Principal, I am proud to be part of an institution that is committed to nurturing young minds in a supportive and inclusive learning environment. We believe that every child has unique potential, and our dedicated team of educators works tirelessly to ensure that students feel valued, inspired and empowered to achieve their best.\n\nTogether with our students, parents and staff, we strive to create a culture of respect, curiosity and lifelong learning. I warmly welcome you to explore our school and join us in this journey of growth and excellence.”",
 				'image'   => $this->image( 'staff-vice-principal.jpg', 'Mr. Thomas Francis, Vice Principal' ),
 				'name'    => 'Mr. Thomas Francis, MA, M.Ed',
 				'role'    => 'Vice Principal, Sunrise English Private School',

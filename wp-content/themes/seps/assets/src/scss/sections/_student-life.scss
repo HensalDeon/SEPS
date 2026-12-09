@@ -28,6 +28,21 @@
 		}
 	}
 
+	// Without the statistic (current design): text left, photo flush right.
+	&--no-stat &__inner {
+		grid-template-areas:
+			"content"
+			"media";
+
+		@include mq(md) {
+			grid-template-areas: "content media";
+		}
+
+		@include mq(xl) {
+			grid-template-columns: minmax(0, 34.3125rem) minmax(0, 37.375rem); // 549 / 598
+		}
+	}
+
 	&__content {
 		position: relative;
 		grid-area: content;
@@ -54,6 +69,9 @@
 
 	&__image {
 		@include rounded-photo(598, 520);
+
+		// Large curve on the bottom-right corner (design: 400px on 598 × 520).
+		border-bottom-right-radius: 67% 77%;
 	}
 
 	&__stat {
