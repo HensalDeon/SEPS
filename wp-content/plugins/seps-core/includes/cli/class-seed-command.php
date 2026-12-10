@@ -1633,17 +1633,27 @@ final class Seed_Command {
 	}
 
 	/**
-	 * Media coverage reports (seps-auh.com/media-coverage), keyed by school
-	 * year, as "View" links. The school publishes them as Word documents.
+	 * Media coverage reports, keyed by school year, as "View" links that open
+	 * the PDF in a new tab. The PDFs ship in demo/documents (supplied by the
+	 * school on 10 December 2026; the current website only has Word versions,
+	 * which browsers download instead of opening).
 	 *
 	 * @return array<string,array{url:string,title:string,target:string}>
 	 */
 	private function media_coverage(): array {
-		return array(
-			'2022–23' => $this->school_link( 'View', '2024/11/media-coverage-NW-22-23.docx', 'media-coverage-2022-23.docx', 'Media Coverage 2022–23' ),
-			'2023–24' => $this->school_link( 'View', '2024/11/media-coverageNW-23-24.docx', 'media-coverage-2023-24.docx', 'Media Coverage 2023–24' ),
-			'2024–25' => $this->school_link( 'View', '2024/11/media-coverage-NW-24-25.docx', 'media-coverage-2024-25.docx', 'Media Coverage 2024–25' ),
-		);
+		$links = array();
+
+		foreach ( array( '2022–23', '2023–24', '2024–25' ) as $year ) {
+			$file = 'media-coverage-' . str_replace( '–', '-', $year ) . '.pdf';
+
+			$links[ $year ] = array(
+				'url'    => (string) wp_get_attachment_url( $this->document( $file, "Media Coverage {$year}" ) ),
+				'title'  => 'View',
+				'target' => '_blank',
+			);
+		}
+
+		return $links;
 	}
 
 	/**

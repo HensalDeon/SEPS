@@ -6,6 +6,10 @@ The CBSE Mandatory Public Disclosure PDFs, downloaded on 26 November 2026 from
 the school's current website (https://seps-auh.com/cbse/). They are the
 school's own documents; replace them in Pages → Academics when they change.
 
+media-coverage-2022-23.pdf, media-coverage-2023-24.pdf and
+media-coverage-2024-25.pdf were supplied by the school on 10 December 2026
+(PDF versions of the Media Coverage Word documents on seps-auh.com).
+
 ## images/doc-*.jpg
 
 Placeholder photos for the disclosure cards (except doc-bus-license.jpg and

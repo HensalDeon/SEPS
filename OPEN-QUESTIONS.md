@@ -138,7 +138,7 @@ Every button and card that had a `#` placeholder now links to the matching docum
 | 61 | **Explore Library** (Resources): The current website has no library page or e-library link. Is there one (e.g. an online catalogue), or should it link elsewhere? | Jumps to *Libraries* in "Spaces That Inspire Learning" on the same page | Answered by TL (26 Nov): the library content will come later; the button is hidden for now |
 | 62 | **Transport fee:** The only transport fee document on the current website is for 2023–2024. Is there a 2026–27 version? | The 2023–24 PDF | _Pending_ |
 | 63 | **Older achievements:** The current website also has School Achievements for 2020–21, 2021–22 and 2022–23. Should they be added as cards (the design shows three years)? | The three years in the design | _Pending_ |
-| 64 | **Media Gallery:** The current website has no photo gallery, only *Media Coverage* Word documents for 2022–23 to 2024–25 (they download instead of opening). Do you have photo albums, or PDF versions of these files? | The Word documents | _Pending_ |
+| 64 | **Media Gallery:** The current website has no photo gallery, only *Media Coverage* Word documents for 2022–23 to 2024–25 (they download instead of opening). Do you have photo albums, or PDF versions of these files? | The Word documents | **Answered (10 December 2026):** PDF versions supplied; the *View* buttons open them in a new tab. The Media Gallery section itself was removed from News & Events (9 December 2026) |
 
 ## Design v2 update (1 December 2026)
 
