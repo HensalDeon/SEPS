@@ -1,3 +1,25 @@
+# This repo lives in the LocalWP site root (app/public). Track only the
+# project files, the seps theme and the seps-core plugin; WordPress core,
+# uploads, other plugins and wp-config.php stay out of Git.
+/*
+!/.gitignore
+!/.editorconfig
+!/.wpe-push-ignore
+!/CLAUDE.md
+!/OPEN-QUESTIONS.md
+!/README.md
+!/composer.json
+!/phpcs.xml.dist
+
+!/wp-content/
+/wp-content/*
+!/wp-content/themes/
+/wp-content/themes/*
+!/wp-content/themes/seps/
+!/wp-content/plugins/
+/wp-content/plugins/*
+!/wp-content/plugins/seps-core/
+
 # Dependencies
 node_modules/
 vendor/

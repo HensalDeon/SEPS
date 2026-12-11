@@ -1,0 +1,19 @@
+# Files LocalWP's "Push to WP Engine" must skip (same syntax as .gitignore).
+# The Git repo lives in this folder, so keep development files off the server.
+.git
+.gitignore
+.editorconfig
+.impeccable
+CLAUDE.md
+OPEN-QUESTIONS.md
+README.md
+composer.json
+composer.lock
+phpcs.xml.dist
+node_modules
+vendor
+wp-content/themes/seps/assets/src
+wp-content/themes/seps/package.json
+wp-content/themes/seps/package-lock.json
+wp-content/themes/seps/eslint.config.mjs
+wp-content/themes/seps/.stylelintrc.json

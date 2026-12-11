@@ -30,5 +30,6 @@ wider than the 1920px design.
 - **Escaping:** template tags in `inc/template-tags.php` return fully escaped HTML.
 - **CSS:** BEM, design tokens as custom properties, mobile-first `mq()` mixin. The nav breakpoint is 1440px; keep `$breakpoints.nav` and `navigation.js` in sync.
 - **Build and lint:** after SCSS/JS changes, run `npm run build` and `npm run lint` in `wp-content/themes/seps`.
-- **Local site:** sync with `bin/sync-local.sh seps`. Never symlink into Local: WP Engine push doesn't follow symlinks.
+- **Repo location (11 Dec 2026):** the Git repo is the LocalWP site root (`~/Local Sites/seps/app/public`). Edit the theme and plugin in place; there is no sync step. `.gitignore` is an allowlist (project files, `themes/seps`, `plugins/seps-core`), so WordPress core, uploads, other plugins and `wp-config.php` stay out of Git. `.wpe-push-ignore` keeps `.git`, `node_modules`, `assets/src` and the docs off WP Engine; add new development-only files to it.
+- **Never symlink into Local:** WP Engine push doesn't follow symlinks.
 - **Pushing from Local:** always untick the red "Will be deleted" rows (WP Engine's `advanced-cache.php`, favicons). Keep Local and WP Engine on the same PHP and plugin versions, and push plugin folders with "all files" (a partial push of CF7 crashed staging).

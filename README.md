@@ -27,10 +27,16 @@ The post types live in a plugin so that content survives a future theme change.
 ## Local setup (LocalWP)
 
 1. In LocalWP, create a site (e.g. **seps**, preferred setup) on the **same PHP version as WP Engine** (currently 8.4).
-2. Copy the theme and plugin into it:
+2. Put the repo in the site root. The repo *is* `app/public`: its `.gitignore` only tracks the project files, `wp-content/themes/seps` and `wp-content/plugins/seps-core`, so it sits alongside WordPress core:
 
    ```bash
-   bin/sync-local.sh seps
+   cd ~/Local\ Sites/seps/app/public
+   git init -b main
+   git remote add origin git@github-eightysix:HensalDeon/SEPS.git
+   git fetch origin
+   git reset --hard origin/main   # overwrites wp-content/themes/seps and plugins/seps-core
+   git branch -u origin/main
+   cd wp-content/themes/seps && npm install && npm run build
    ```
 
 3. In LocalWP, click **Open site shell** and run:
@@ -54,13 +60,15 @@ Buttons and cards link to the school's real documents. The CBSE disclosure PDFs 
 
 > **Re-running overwrites edits** to seeded items (Home sections, menus, Site Settings…). On an existing site, run only the steps you need, e.g. `wp seps seed --only=staff,about`. Run `wp help seps seed` for the list of steps.
 
-**Day to day:** edit files in this repo, then re-run `bin/sync-local.sh seps` to update the Local site. (Use `npm run build` first if you changed SCSS or JS.)
+**Day to day:** edit the theme and plugin directly in the Local site (they are the repo), then commit and push. Run `npm run build` after changing SCSS or JS.
 
 > Don't symlink the theme or plugin into Local. LocalWP's *Push to WP Engine* doesn't follow symlinks, so the theme never reaches the server and the site loads blank.
 
+> `.wpe-push-ignore` (site root) stops *Push to WP Engine* from uploading `.git`, `node_modules`, `assets/src`, `package.json` and the docs. Add any new development-only file to it.
+
 ## Deploying to WP Engine (from LocalWP)
 
-1. `npm run build` in `wp-content/themes/seps` if styles or scripts changed, then `bin/sync-local.sh seps`.
+1. `npm run build` in `wp-content/themes/seps` if styles or scripts changed.
 2. In LocalWP: **Push** → *an existing site* → **SEPS** → **Staging**.
    - **Code changes only:** Files → *Select files* → tick `themes/seps` and `plugins/seps-core`. Leave **Database unticked** so content edited on staging isn't overwritten.
    - **First deploy, or a deliberate content reset:** All files + Database.
